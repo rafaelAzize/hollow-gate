@@ -15,6 +15,12 @@ const FOES := {
 	"spirit": preload("res://scenes/crypt/spirit.tscn"),
 	"altar": preload("res://scenes/crypt/altar.tscn"),
 	"guardian": preload("res://scenes/crypt/guardian.tscn"),
+	"slime": preload("res://scenes/wilds/slime.tscn"),
+	"wolf": preload("res://scenes/wilds/wolf.tscn"),
+	"alpha": preload("res://scenes/wilds/alpha.tscn"),
+	"raider": preload("res://scenes/wilds/raider.tscn"),
+	"brute": preload("res://scenes/wilds/brute.tscn"),
+	"wisp": preload("res://scenes/wilds/wisp.tscn"),
 }
 ## Folha, tamanho do quadro, quadros e duração.
 const EFFECTS := {
@@ -23,7 +29,12 @@ const EFFECTS := {
 	"magic": [preload("res://assets/sprites/magic_burst.png"), 48, 7, 0.35],
 }
 ## Experiência de cada inimigo.
-const WORTH := {"skeleton": 10, "shield": 14, "spirit": 12, "altar": 60, "guardian": 150}
+const WORTH := {"skeleton": 10, "shield": 14, "spirit": 12, "altar": 60, "guardian": 150,
+	"slime": 3, "wolf": 5, "wisp": 6, "raider": 7, "brute": 9, "alpha": 45}
+## Moedas que cada um deixa.
+const PRIZE := {"skeleton": 3, "shield": 4, "spirit": 4, "altar": 25, "guardian": 100,
+	"slime": 2, "wolf": 4, "wisp": 5, "raider": 6, "brute": 8, "alpha": 45}
+const COIN_PULL := 46.0
 const BOMB_RADIUS := 52.0
 const BOMB_DAMAGE := 7
 
@@ -39,6 +50,9 @@ var orbs: Array[Node2D] = []
 var bolts: Array[Node2D] = []
 var bombs: Array[Node2D] = []
 var hearts: Array[Node2D] = []
+var treasure: Array[Node2D] = []
+## Lugar seguro: quem está nele não é visto pelos inimigos.
+var refuge := Rect2()
 var waves: Array[Dictionary] = []
 var effects: Array[Dictionary] = []
 var sparks: Array[Dictionary] = []
@@ -65,7 +79,7 @@ func _ready() -> void:
 ## Passa a valer para uma sala nova; os atores antigos somem com a anterior.
 func enter_room(next: Node2D) -> void:
 	room = next
-	for list: Array in [foes, orbs, bolts, bombs, hearts, waves, effects, sparks, numbers, zones, strands]:
+	for list: Array in [foes, orbs, bolts, bombs, hearts, treasure, waves, effects, sparks, numbers, zones, strands]:
 		list.clear()
 	for hero in heroes:
 		if hero.get_parent():
@@ -85,7 +99,8 @@ func add_hero(hero: Node2D) -> void:
 func nearest_hero(at: Vector2) -> Node2D:
 	var best: Node2D = null
 	for hero in heroes:
-		if not hero.fallen and hero.powers.stealth <= 0.0 and (best == null or hero.position.distance_to(at) < best.position.distance_to(at)):
+		if not hero.fallen and hero.powers.stealth <= 0.0 and not refuge.has_point(hero.position) \
+				and (best == null or hero.position.distance_to(at) < best.position.distance_to(at)):
 			best = hero
 	return best
 
@@ -96,6 +111,7 @@ func spawn(kind: String, at: Vector2) -> Node2D:
 	foe.position = at if kind in ["altar", "guardian"] else room.safe_spot(at)
 	foe.fell.connect(foe_fell)
 	foe.worth = WORTH[kind]
+	foe.prize = PRIZE[kind]
 	room.actors.add_child(foe)
 	foes.append(foe)
 	effect("dust", foe.position + Vector2(0, -6))
@@ -118,6 +134,7 @@ func foe_fell(foe: Node2D) -> void:
 	if foe.killer:
 		foe.killer.powers.killed(foe, foe.kill_kind)
 	burst(foe.position + Vector2(0, -14), 12, Color("#c08cf5"))
+	drop_coins(foe.position, foe.prize)
 	if foe.radius > 20.0:
 		# Sem a fonte da maldição, o resto cai junto.
 		remove_all(orbs)
@@ -157,6 +174,7 @@ func step(delta: float) -> void:
 	advance_bombs(delta)
 	advance_waves(delta)
 	advance_hearts(delta)
+	advance_treasure(delta)
 	advance_zones(delta)
 
 
@@ -297,6 +315,16 @@ func toss_bomb(from: Vector2, direction: Vector2, source: Node2D = null) -> void
 
 func drop_heart(at: Vector2) -> void:
 	hearts.append(add_pickup(at))
+
+
+## Divide o valor em até cinco moedas espalhadas.
+func drop_coins(at: Vector2, value: int) -> void:
+	var pieces := mini(value, 5)
+	for index in pieces:
+		var spot := at + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(4.0, 14.0)
+		var coin := add_pickup(spot if room.is_free(spot, 2.0) else at)
+		coin.coins = value / pieces + int(index < value % pieces)
+		treasure.append(coin)
 
 
 func add_pickup(at: Vector2) -> Pickup:
@@ -508,6 +536,25 @@ func advance_hearts(delta: float) -> void:
 				hero.heal(1)
 				hearts.erase(heart)
 				heart.queue_free()
+				break
+
+
+## Moedas voam até o herói que chegar perto.
+func advance_treasure(delta: float) -> void:
+	for coin in treasure.duplicate():
+		coin.advance(delta)
+		if coin.time < 0.35:
+			continue
+		for hero in heroes:
+			var gap: Vector2 = hero.position - coin.position
+			if hero.fallen or gap.length() > COIN_PULL:
+				continue
+			coin.position += gap.limit_length(190.0 * delta)
+			if gap.length() < 9.0:
+				hero.bag.earn(coin.coins)
+				sounds.play("coin", -8.0)
+				treasure.erase(coin)
+				coin.queue_free()
 				break
 
 

@@ -9,6 +9,8 @@ const WINDUP := 0.48
 
 ## Quem tem escudo apara parte dos golpes vindos da frente.
 @export var shielded := false
+## Outra aparência com os mesmos quadros; vazio usa a da Cripta.
+@export var sheet: Texture2D
 
 var struck := false
 
@@ -85,7 +87,7 @@ func paint() -> void:
 				return
 	if alive:
 		Fx.draw_shadow(skin, Vector2.ZERO)
-	paint_cell(SHIELD_SHEET if shielded else SHEET, Vector2(56, 44), Vector2(28, 41), cell)
+	paint_cell(sheet if sheet else SHIELD_SHEET if shielded else SHEET, Vector2(56, 44), Vector2(28, 41), cell)
 	if state == "windup" and clock > 0.2:
 		var spot := Vector2(0, -44)
 		skin.draw_rect(Rect2(spot + Vector2(-1, -6), Vector2(3, 5)), Color("#ff6a5c"))

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wilds/merchant.gd" id="1_gclh5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_it7vx"]
+size = Vector2(18, 8)
+
+[node name="Merchant" type="StaticBody2D" unique_id=642697660]
+collision_mask = 0
+script = ExtResource("1_gclh5")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=827898320]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_it7vx")

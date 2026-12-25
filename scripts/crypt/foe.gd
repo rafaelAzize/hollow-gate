@@ -25,6 +25,8 @@ var tormentor: Node2D
 var killer: Node2D
 var kill_kind := ""
 var worth := 0
+## Moedas que deixa cair.
+var prize := 0
 var gone := false
 
 @onready var agent: NavigationAgent2D = $Agent

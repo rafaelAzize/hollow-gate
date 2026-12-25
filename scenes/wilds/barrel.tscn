@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/barrel.png" id="1_sor7v"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tp77v"]
+size = Vector2(10, 7)
+
+[node name="Barrel" type="StaticBody2D" unique_id=1490203892]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=200062414]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_tp77v")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1075109730]
+position = Vector2(-6, -11)
+texture = ExtResource("1_sor7v")
+centered = false

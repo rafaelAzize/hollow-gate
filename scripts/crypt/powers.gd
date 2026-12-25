@@ -80,7 +80,8 @@ func swing_scale() -> float:
 
 ## Aplica nível, reforços e condições do alvo a um golpe.
 func amplify(amount: int, foe: Node2D, kind: String) -> int:
-	var scale: float = 1.0 + Classes.LEVEL_POWER * (hero.level - 1) + 0.12 * stack("fury")
+	var scale: float = 1.0 + Classes.LEVEL_POWER * (hero.level - 1) + 0.12 * stack("fury") \
+		+ 0.08 * hero.bag.tier("blade")
 	if hero.banner > 0.0:
 		scale += 0.4
 	if hero.rally > 0.0:

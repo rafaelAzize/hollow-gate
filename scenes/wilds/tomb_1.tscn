@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/tomb_1.png" id="1_0qi5d"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0i8vo"]
+size = Vector2(18, 7)
+
+[node name="Tomb1" type="StaticBody2D" unique_id=65919991]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1122650451]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_0i8vo")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=509671691]
+position = Vector2(-11, -28)
+texture = ExtResource("1_0qi5d")
+centered = false

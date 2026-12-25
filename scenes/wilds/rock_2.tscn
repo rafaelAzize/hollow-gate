@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/rock_2.png" id="1_bv6b7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kdchu"]
+size = Vector2(22, 10)
+
+[node name="Rock2" type="StaticBody2D" unique_id=1836666556]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1173458316]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_kdchu")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=677135617]
+position = Vector2(-13, -18)
+texture = ExtResource("1_bv6b7")
+centered = false

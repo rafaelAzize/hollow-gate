@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wilds/harvest.gd" id="1_rpc4y"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/rock_0.png" id="2_khsn4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qim2d"]
+size = Vector2(32, 10)
+
+[node name="Copper" type="StaticBody2D" unique_id=1538441069 groups=["harvest"]]
+collision_mask = 0
+script = ExtResource("1_rpc4y")
+art = ExtResource("2_khsn4")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1602425442]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_qim2d")

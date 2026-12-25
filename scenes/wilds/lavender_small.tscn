@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wilds/harvest.gd" id="1_swdt7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/lavender_1.png" id="2_cmix1"]
+
+[node name="LavenderSmall" type="StaticBody2D" unique_id=287518035 groups=["harvest"]]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_swdt7")
+kind = "lavender"
+art = ExtResource("2_cmix1")

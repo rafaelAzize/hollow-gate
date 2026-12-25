@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/sign.png" id="1_klvsn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o36ij"]
+size = Vector2(6, 5)
+
+[node name="Sign" type="StaticBody2D" unique_id=1576923362]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1697429003]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_o36ij")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=880740866]
+position = Vector2(-14, -26)
+texture = ExtResource("1_klvsn")
+centered = false

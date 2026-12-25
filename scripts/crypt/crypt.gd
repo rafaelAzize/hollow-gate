@@ -70,6 +70,7 @@ func _ready() -> void:
 	add_child(field)
 	hero = HERO.instantiate()
 	hero.prepare(Profile.active_class)
+	hero.carry(Profile.hero_bag())
 	hero.restore(Profile.hero_progress())
 	field.add_hero(hero)
 	restore_progress()
@@ -94,11 +95,16 @@ func restore_progress() -> void:
 	dungeon = DungeonState.new(int(old_seed) if not fresh and (old_seed is int or old_seed is float) else randi())
 	if not fresh:
 		dungeon.restore(saved)
-		hero.max_health = clampi(saved.get("max_health", hero.max_health), hero.max_health, hero.max_health + 1)
+		# O coração do baú se soma ao da armadura, mesmo comprada depois.
+		var armor: int = hero.bag.tier("armor")
+		var old_max: int = saved.get("max_health", 0) + armor - saved.get("armor", 0)
+		hero.max_health = clampi(old_max, hero.max_health, hero.max_health + 1)
 		hero.health = clampi(saved.get("health", hero.max_health), 1, hero.max_health)
-		hero.potions = clampi(saved.get("potions", 1), 0, 9)
-		hero.bombs = clampi(saved.get("bombs", 2), 0, 9)
 		base_seconds = maxf(0.0, base_seconds - dungeon.seconds)
+	else:
+		# Uma expedição nova nunca começa de mãos vazias.
+		hero.potions = maxi(hero.potions, 1)
+		hero.bombs = maxi(hero.bombs, 2)
 	field.rng.seed = dungeon.plan.run_seed
 	for problem in dungeon.plan.problems():
 		push_error("Mapa da cripta: " + problem)
@@ -145,7 +151,8 @@ func change_mode(next: String) -> void:
 
 
 func mark_checkpoint() -> void:
-	checkpoint = {"health": hero.health, "potions": hero.potions, "bombs": hero.bombs, "max_health": hero.max_health}
+	checkpoint = {"health": hero.health, "potions": hero.potions, "bombs": hero.bombs, "max_health": hero.max_health,
+		"armor": hero.bag.tier("armor")}
 
 
 ## Grava o ponto de retorno: o começo da sala em combate ou a situação atual, se ela já foi vencida.
@@ -164,6 +171,9 @@ func save_progress(inside: bool, done := false) -> Error:
 	progress["victories"] = int(past.get("victories", 0)) + int(done)
 	data["crypt"] = progress
 	data["hero"] = hero.progress()
+	# O retorno devolve poções e bombas; as moedas ganhas ficam.
+	data["bag"] = hero.bag.snapshot()
+	data.bag.merge({"potions": checkpoint.potions, "bombs": checkpoint.bombs}, true)
 	if Profile.slot == 0:
 		Profile.saved_run = data
 		return OK

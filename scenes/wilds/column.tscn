@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/column.png" id="1_28xuf"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vsqmy"]
+size = Vector2(20, 8)
+
+[node name="Column" type="StaticBody2D" unique_id=486625293]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1783745921]
+position = Vector2(1, -5)
+shape = SubResource("RectangleShape2D_vsqmy")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1856103937]
+position = Vector2(-13, -21)
+texture = ExtResource("1_28xuf")
+centered = false

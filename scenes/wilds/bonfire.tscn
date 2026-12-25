@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wilds/bonfire.gd" id="1_y43ey"]
+[ext_resource type="Texture2D" path="res://assets/sprites/light.png" id="2_e1d8j"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4fj1o"]
+size = Vector2(24, 10)
+
+[node name="Bonfire" type="StaticBody2D" unique_id=1542311768]
+collision_mask = 0
+script = ExtResource("1_y43ey")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=833884984]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_4fj1o")
+
+[node name="Light" type="PointLight2D" parent="." unique_id=1209393735]
+position = Vector2(0, -12)
+color = Color(1, 0.55, 0.24, 1)
+texture = ExtResource("2_e1d8j")
+texture_scale = 2.4

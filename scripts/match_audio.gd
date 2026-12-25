@@ -5,8 +5,9 @@ const SANCTUARY := preload("res://assets/audio/sanctuary_theme.wav")
 const TRAINING := preload("res://assets/audio/training_theme.wav")
 const CRYPT := preload("res://assets/audio/crypt_theme.wav")
 const BOSS := preload("res://assets/audio/boss_theme.wav")
+const WILDS := preload("res://assets/audio/wilds_theme.wav")
 ## true é o santuário e false a câmara de treino; a Cripta usa nomes.
-const SONGS := {true: SANCTUARY, false: TRAINING, "crypt": CRYPT, "boss": BOSS}
+const SONGS := {true: SANCTUARY, false: TRAINING, "crypt": CRYPT, "boss": BOSS, "wilds": WILDS}
 const EFFECTS := {
 	"sword": preload("res://assets/audio/sfx_sword.wav"),
 	"daggers": preload("res://assets/audio/sfx_daggers.wav"),
@@ -37,6 +38,11 @@ const EFFECTS := {
 	"thunder": preload("res://assets/audio/sfx_thunder.wav"),
 	"holy": preload("res://assets/audio/sfx_holy.wav"),
 	"level": preload("res://assets/audio/sfx_level.wav"),
+	"coin": preload("res://assets/audio/sfx_coin.wav"),
+	"howl": preload("res://assets/audio/sfx_howl.wav"),
+	"splat": preload("res://assets/audio/sfx_splat.wav"),
+	"pick": preload("res://assets/audio/sfx_pick.wav"),
+	"reap": preload("res://assets/audio/sfx_reap.wav"),
 	"text": preload("res://assets/audio/sfx_text.wav"),
 }
 const WEAPONS := {"warrior": "sword", "mage": "magic", "assassin": "daggers",

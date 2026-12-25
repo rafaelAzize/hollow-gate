@@ -63,6 +63,7 @@ const MUSIC_CEILING := -6.0
 const SETTINGS := "user://settings.cfg"
 const SANCTUARY := "res://scenes/hollow_gate.tscn"
 const CRYPT := "res://scenes/crypt.tscn"
+const WILDS := "res://scenes/wilds.tscn"
 
 var slot := 0
 var active_class := "warrior"
@@ -174,8 +175,9 @@ func read_slot(index: int) -> Dictionary:
 		return {}
 	var data: Variant = config.get_value("save", "run", {})
 	if data is Dictionary and data.get("version") == 1 and CLASSES.has(data.get("class")):
-		if not data.get("crypt", {}) is Dictionary:
-			data.erase("crypt")
+		for part: String in ["crypt", "wilds"]:
+			if not data.get(part, {}) is Dictionary:
+				data.erase(part)
 		return data
 	return {}
 
@@ -211,6 +213,11 @@ func hero_progress() -> Dictionary:
 	return Classes.clean(active_class, saved_hero(saved_run))
 
 
+## Mochila salva. Antes dela, poções e bombas ficavam no progresso da Cripta.
+func hero_bag() -> Variant:
+	return saved_run.get("bag", saved_run.get("crypt"))
+
+
 ## Saves de antes dos níveis recebem o nível de quem venceu as mesmas salas.
 func saved_hero(data: Dictionary) -> Variant:
 	var crypt: Variant = data.get("crypt")
@@ -232,7 +239,9 @@ func run_title(data: Dictionary) -> String:
 ## Cena em que a partida salva deve continuar.
 func next_scene() -> String:
 	var crypt: Dictionary = saved_run.get("crypt", {})
-	return CRYPT if crypt.get("inside", false) else SANCTUARY
+	if crypt.get("inside", false):
+		return CRYPT
+	return WILDS if saved_run.get("wilds", {}).get("inside", false) else SANCTUARY
 
 
 func save_run(data: Dictionary) -> Error:
@@ -240,7 +249,7 @@ func save_run(data: Dictionary) -> Error:
 		return ERR_UNCONFIGURED
 	data["class"] = active_class
 	# Partes que quem salvou não conhece são mantidas.
-	for part: String in ["crypt", "intro", "hero"]:
+	for part: String in ["crypt", "intro", "hero", "bag", "wilds"]:
 		if saved_run.has(part) and not data.has(part):
 			data[part] = saved_run[part]
 	var result := write_run(slot, data)

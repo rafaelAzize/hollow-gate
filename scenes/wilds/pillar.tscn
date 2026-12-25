@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/pillar.png" id="1_sf5n0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wypwt"]
+size = Vector2(12, 8)
+
+[node name="Pillar" type="StaticBody2D" unique_id=1894465021]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=523295850]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_wypwt")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1512580869]
+position = Vector2(-7, -21)
+texture = ExtResource("1_sf5n0")
+centered = false

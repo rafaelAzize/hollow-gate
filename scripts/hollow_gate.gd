@@ -27,6 +27,10 @@ const BURST_DURATION := 0.35
 const DUMMY_CHEST := Vector2(0, -20)
 ## Passagem lateral que liga o santuário à câmara de treino.
 const PASSAGE_X := 498.0
+## Diante da passagem, para quem volta da fronteira.
+const PASSAGE_SPAWN := Vector2(478, 180)
+## Mesa de armas, onde se treina no modo offline.
+const TABLE := Vector2(98, 166)
 const DUMMY_SPRITE := preload("res://assets/sprites/dummy.png")
 const FIRE := preload("res://assets/sprites/campfire.png")
 const FLAME := preload("res://assets/sprites/candle_flame.png")
@@ -166,10 +170,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func use_portal() -> void:
+	if near_table():
+		switch_room()
+		return
 	if not near_portal():
 		return
 	if leads_to_crypt():
-		enter_crypt()
+		depart(Profile.CRYPT, PORTAL + Vector2(0, -24))
 	else:
 		switch_room()
 
@@ -179,20 +186,30 @@ func leads_to_crypt() -> bool:
 	return sanctuary and not Online.started
 
 
-func enter_crypt() -> void:
+## No online a passagem continua levando à câmara de treino.
+func leads_to_wilds() -> bool:
+	return sanctuary and not Online.started
+
+
+func near_table() -> bool:
+	return leads_to_wilds() and position_on_floor.distance_to(TABLE) < 30.0
+
+
+## Sai do santuário para outra cena, com o círculo se fechando em "from".
+func depart(scene: String, from: Vector2) -> void:
 	leaving = true
 	save_run()
 	sounds.play("portal")
 	if Profile.reduced_motion:
-		get_tree().change_scene_to_file(Profile.CRYPT)
+		get_tree().change_scene_to_file(scene)
 		return
 	var wipe := Wipe.new()
 	get_tree().root.add_child(wipe)
-	await wipe.close(PORTAL + Vector2(0, -24), 0.5)
+	await wipe.close(from, 0.5)
 	if not is_inside_tree():
 		wipe.queue_free()
 		return
-	get_tree().change_scene_to_file(Profile.CRYPT)
+	get_tree().change_scene_to_file(scene)
 	wipe.open(Vector2(256, 200), 0.5)
 
 
@@ -249,6 +266,10 @@ func _physics_process(delta: float) -> void:
 			stride = 0.0
 			sounds.play("step", -5.0)
 	if position_on_floor.x > PASSAGE_X:
+		if leads_to_wilds():
+			position_on_floor = PASSAGE_SPAWN
+			depart(Profile.WILDS, Vector2(490, 160))
+			return
 		switch_room()
 	if Online.started:
 		packet_timer -= delta

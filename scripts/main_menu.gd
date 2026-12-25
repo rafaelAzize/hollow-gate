@@ -456,6 +456,8 @@ func draw_save(card: Button, index: int, data: Dictionary) -> void:
 	var crypt: Dictionary = data.get("crypt", {})
 	if crypt.get("inside", false):
 		area = "Sala 1-%d" % (int(crypt.get("stage", 0)) + 1)
+	elif data.get("wilds", {}).get("inside", false):
+		area = "Fronteira"
 	elif crypt.get("done", false) or crypt.get("victories", 0) > 0:
 		area = "Fase 1 ✓"
 	write(card, Profile.run_title(data), Vector2(38, 4), CREAM)

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/bush.png" id="1_nsuck"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nuf8l"]
+size = Vector2(20, 7)
+
+[node name="Bush" type="StaticBody2D" unique_id=3802101]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1987924142]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_nuf8l")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1692516162]
+position = Vector2(-15, -21)
+texture = ExtResource("1_nsuck")
+centered = false

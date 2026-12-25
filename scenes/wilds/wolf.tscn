@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wilds/wolf.gd" id="1_qpo08"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4vlu7"]
+radius = 5.0
+
+[node name="Wolf" type="CharacterBody2D" unique_id=1585468343 groups=["foes"]]
+collision_layer = 8
+script = ExtResource("1_qpo08")
+max_health = 9
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=211021897]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_4vlu7")
+
+[node name="Agent" type="NavigationAgent2D" parent="." unique_id=1994115384]
+path_desired_distance = 6.0
+target_desired_distance = 6.0

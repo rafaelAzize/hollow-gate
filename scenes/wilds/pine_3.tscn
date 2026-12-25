@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/pine_3.png" id="1_ch5l7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o3mai"]
+size = Vector2(12, 7)
+
+[node name="Pine3" type="StaticBody2D" unique_id=1423997896 groups=["tall"]]
+collision_layer = 3
+collision_mask = 0
+metadata/height = 54.0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=77224184]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_o3mai")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1756065868]
+position = Vector2(-18, -52)
+texture = ExtResource("1_ch5l7")
+centered = false

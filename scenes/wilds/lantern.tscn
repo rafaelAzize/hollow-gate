@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/lantern.png" id="1_rwitk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/light.png" id="2_1ji0w"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i5cjd"]
+size = Vector2(6, 5)
+
+[node name="Lantern" type="StaticBody2D" unique_id=76405109 groups=["tall"]]
+collision_mask = 0
+metadata/height = 44.0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1772878812]
+position = Vector2(-3, -2)
+shape = SubResource("RectangleShape2D_i5cjd")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1272314844]
+position = Vector2(-10, -42)
+texture = ExtResource("1_rwitk")
+centered = false
+
+[node name="Light" type="PointLight2D" parent="." unique_id=464201928]
+position = Vector2(3, -29)
+color = Color(1, 0.62, 0.3, 1)
+energy = 0.9
+texture = ExtResource("2_1ji0w")
+texture_scale = 0.9

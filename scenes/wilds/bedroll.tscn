@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/bedroll.png" id="1_p3yke"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_t4soh"]
+size = Vector2(24, 7)
+
+[node name="Bedroll" type="StaticBody2D" unique_id=2030840356]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=712702533]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_t4soh")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1972129409]
+position = Vector2(-14, -13)
+texture = ExtResource("1_p3yke")
+centered = false

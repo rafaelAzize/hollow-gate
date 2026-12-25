@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wilds/wilds.gd" id="1_pkkrv"]
+[ext_resource type="PackedScene" path="res://scenes/wilds/wilds_map.tscn" id="2_br8ef"]
+[ext_resource type="Script" path="res://scripts/wilds/wilds_map.gd" id="3_muaiv"]
+
+[node name="Wilds" type="Node2D" unique_id=981372659]
+script = ExtResource("1_pkkrv")
+
+[node name="Map" type="Node2D" parent="." unique_id=1468849478 instance=ExtResource("2_br8ef")]
+script = ExtResource("3_muaiv")
+camp = Rect2(404, 536, 216, 140)
+regions = Dictionary[Rect2, String]({
+Rect2(640, 0, 512, 384): "Portal da Fronteira",
+Rect2(384, 528, 256, 160): "Acampamento",
+Rect2(0, 192, 480, 288): "Círculo Esquecido",
+Rect2(0, 752, 448, 640): "Mina de Cobre",
+Rect2(672, 736, 448, 640): "Bosque dos Uivos",
+Rect2(1376, 0, 480, 416): "Cemitério Velho",
+Rect2(1328, 864, 480, 480): "Ruínas do Vigia"
+})
+size = Vector2(1792, 1280)
+floor_area = Rect2(60, 92, 1672, 1122)
+
+[node name="Dusk" type="CanvasModulate" parent="." unique_id=1162640963]
+color = Color(0.86, 0.86, 0.95, 1)

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/cliff_1.png" id="1_ngl2b"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0nifp"]
+size = Vector2(18, 10)
+
+[node name="Cliff1" type="StaticBody2D" unique_id=698251297]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1389918783]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_0nifp")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1021256757]
+position = Vector2(-11, -22)
+texture = ExtResource("1_ngl2b")
+centered = false

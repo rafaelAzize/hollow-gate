@@ -7,6 +7,7 @@ signal fallen_down(hero: Node2D)
 const Gate := preload("res://scripts/hollow_gate.gd")
 const Classes := preload("res://scripts/classes.gd")
 const Powers := preload("res://scripts/crypt/powers.gd")
+const Bag := preload("res://scripts/bag.gd")
 const STRIDE := 23.0
 const EXTRA_HEARTS := 2
 const HEAL := 2
@@ -34,8 +35,18 @@ var energy := 100.0
 var max_energy := 100.0
 var dash_cost := 30.0
 var walk_speed := 79.0
-var potions := 1
-var bombs := 2
+## Moedas, materiais e melhorias; as poções e bombas também ficam nela.
+var bag := Bag.new()
+var potions: int:
+	get:
+		return bag.potions
+	set(value):
+		bag.potions = value
+var bombs: int:
+	get:
+		return bag.bombs
+	set(value):
+		bag.bombs = value
 var dash_time := 0.0
 var dash_direction := Vector2.UP
 var swing_time := 0.0
@@ -83,6 +94,21 @@ func prepare(id: String) -> void:
 	dash_cost = class_info.get("dash_cost", dash_cost)
 	walk_speed = Gate.WALK_SPEED * float(class_info.get("speed", 1.0))
 	powers.setup(self, class_id, subclass)
+
+
+## Recebe a mochila salva e aplica as melhorias. Vem logo depois de prepare().
+func carry(saved: Variant) -> void:
+	bag.restore(saved)
+	wear_gear()
+	health = max_health
+	energy = max_energy
+
+
+## Recalcula os atributos da classe com as melhorias compradas.
+func wear_gear() -> void:
+	max_health = class_info.hearts + EXTRA_HEARTS + bag.tier("armor")
+	max_energy = class_info.energy + 12.0 * bag.tier("charm")
+	walk_speed = Gate.WALK_SPEED * float(class_info.get("speed", 1.0)) * (1.0 + 0.05 * bag.tier("boots"))
 
 
 ## Aplica o progresso salvo, já validado por Classes.clean().
@@ -421,13 +447,23 @@ func take_hit(amount: int, from: Vector2) -> bool:
 	return true
 
 
+## Verdadeiro enquanto o golpe giratório acompanha este herói.
+func whirling() -> bool:
+	return field.zones.any(func(zone: Dictionary) -> bool:
+		return zone.style == "whirl" and zone.get("follow") == self)
+
+
 func paint() -> void:
 	var canvas := skin
 	var sheet := Profile.hero_sheet(class_id)
 	var back := facing.y < -0.5
 	var elapsed: float = field.elapsed
+	var extras := Fx.has_extras(sheet)
 	if fallen:
 		Fx.draw_shadow(canvas, Vector2.ZERO, 31.0)
+		if extras:
+			Fx.draw_body(canvas, sheet, Vector2.ZERO, Vector2(1, 9), Color.WHITE, looking_left)
+			return
 		var side := -1.0 if looking_left else 1.0
 		canvas.draw_set_transform(Vector2(-16 * side, -4), -PI / 2.0 * side, Vector2(side, 1))
 		canvas.draw_texture_rect_region(sheet, Rect2(-Fx.FEET + Vector2(0, 8), Fx.FRAME), Rect2(Vector2.ZERO, Fx.FRAME))
@@ -442,6 +478,10 @@ func paint() -> void:
 	elif walking or dash_time > 0.0:
 		cell = Vector2(posmod(floori(elapsed * 11.0), 6), 3 if back else 1)
 	cell = Fx.side_cell(sheet, cell, facing)
+	if extras and whirling():
+		cell = Vector2(2 + posmod(floori(elapsed * 14.0), 4), 9)
+	elif extras and hurt_time > 0.0:
+		cell = Vector2(0, 9)
 	Fx.draw_shadow(canvas, Vector2.ZERO)
 	if swing_time > 0.0 and back:
 		Fx.draw_swing(canvas, class_id, Vector2.ZERO, facing, looking_left, progress, combo)

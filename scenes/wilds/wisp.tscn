@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crypt/spirit.gd" id="1_mupi4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/wisp.png" id="2_6wh0a"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_brqfi"]
+radius = 5.0
+
+[node name="Wisp" type="CharacterBody2D" unique_id=1551978839 groups=["foes"]]
+collision_layer = 8
+script = ExtResource("1_mupi4")
+sheet = ExtResource("2_6wh0a")
+max_health = 7
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=772850663]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_brqfi")
+
+[node name="Agent" type="NavigationAgent2D" parent="." unique_id=2133881869]
+path_desired_distance = 6.0
+target_desired_distance = 6.0

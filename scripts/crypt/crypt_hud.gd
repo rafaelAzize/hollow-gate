@@ -3,6 +3,7 @@ extends "res://scripts/hud.gd"
 
 const POTION := preload("res://assets/sprites/icon_potion.png")
 const BARRIER := preload("res://assets/sprites/heart_barrier.png")
+const COIN := preload("res://assets/sprites/wilds/coin.png")
 const BOMB_ICON := preload("res://assets/sprites/icon_bomb.png")
 const SPECIAL_ICONS := {
 	"warrior": preload("res://assets/sprites/icon_charge.png"),
@@ -46,6 +47,33 @@ func _draw() -> void:
 
 
 func draw_status() -> void:
+	draw_vitals()
+	draw_heading()
+	draw_purse(Vector2(504, 33))
+	if crypt.near_chest() and crypt.room.chest.state == "ready":
+		panel_text(key("E", "Y") + "  ABRIR O BAÚ", Vector2(256, 226))
+	elif crypt.dungeon.current == 0 and crypt.dungeon.seconds < 9.0 and crypt.mode == "play":
+		panel_text(key("J ATACA · ESPAÇO ESQUIVA · C ESPECIAL", "X ATACA · A ESQUIVA · RB ESPECIAL"), Vector2(256, 226))
+	if crypt.boss and crypt.boss.alive and crypt.mode in ["play", "fallen"]:
+		draw_boss_bar()
+
+
+func draw_heading() -> void:
+	draw_texture(TITLE, Vector2(256 - TITLE.get_width() / 2, 2))
+	text("%s · %s" % [crypt.room.code, crypt.room.title.to_upper()], Vector2(256, 10), CREAM)
+	draw_progress()
+
+
+## Moedas, alinhadas à direita do ponto.
+func draw_purse(corner: Vector2) -> void:
+	var amount := str(game.bag.coins)
+	var left := corner.x - text_width(amount)
+	text(amount, Vector2(left + floorf(text_width(amount) / 2.0), corner.y), GOLD)
+	draw_texture_rect_region(COIN, Rect2(left - 14, corner.y + 1, 11, 12), Rect2(0, 0, 11, 12))
+
+
+## Vida, energia, nível, itens e especial: iguais em qualquer lugar.
+func draw_vitals() -> void:
 	# Com muitos corações, eles se aproximam para não chegar ao título.
 	var gap := minf(15.0, floorf(170.0 / (game.max_health + game.barrier)))
 	for index: int in game.max_health:
@@ -55,9 +83,6 @@ func draw_status() -> void:
 		draw_texture(BARRIER, Vector2(7 + (game.max_health + index) * gap, 5))
 	draw_energy()
 	draw_level()
-	draw_texture(TITLE, Vector2(256 - TITLE.get_width() / 2, 2))
-	text("%s · %s" % [crypt.room.code, crypt.room.title.to_upper()], Vector2(256, 10), CREAM)
-	draw_progress()
 	draw_item(Vector2(408, 252), POTION, key("Z", "B"), game.potions)
 	draw_item(Vector2(434, 252), BOMB_ICON, key("X", "LB"), game.bombs)
 	draw_slot(Vector2(460, 252), SPECIAL_ICONS[game.class_id], key("C", "RB"), game.energy >= game.powers.cost())
@@ -66,12 +91,6 @@ func draw_status() -> void:
 		draw_rect(Rect2(spot, Vector2(6, 6)), VOID)
 		draw_rect(Rect2(spot + Vector2.ONE, Vector2(4, 4)), Classes.MAIN[game.subclass].tint)
 	text(key("ESC", "START") + "  MENU", Vector2(49, 271), CREAM)
-	if crypt.near_chest() and crypt.room.chest.state == "ready":
-		panel_text(key("E", "Y") + "  ABRIR O BAÚ", Vector2(256, 226))
-	elif crypt.dungeon.current == 0 and crypt.dungeon.seconds < 9.0 and crypt.mode == "play":
-		panel_text(key("J ATACA · ESPAÇO ESQUIVA · C ESPECIAL", "X ATACA · A ESQUIVA · RB ESPECIAL"), Vector2(256, 226))
-	if crypt.boss and crypt.boss.alive and crypt.mode in ["play", "fallen"]:
-		draw_boss_bar()
 
 
 ## Nível, experiência e o efeito em curso, sob a energia.

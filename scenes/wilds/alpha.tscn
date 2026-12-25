@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wilds/wolf.gd" id="1_t0flo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/alpha.png" id="2_ce1e7"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_r1xfg"]
+radius = 5.0
+
+[node name="Alpha" type="CharacterBody2D" unique_id=1812985539 groups=["foes"]]
+collision_layer = 8
+script = ExtResource("1_t0flo")
+sheet = ExtResource("2_ce1e7")
+alpha = true
+max_health = 48
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=197767808]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_r1xfg")
+
+[node name="Agent" type="NavigationAgent2D" parent="." unique_id=843059234]
+path_desired_distance = 6.0
+target_desired_distance = 6.0

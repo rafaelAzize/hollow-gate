@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crypt/skeleton.gd" id="1_ft68d"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/raider.png" id="2_0031a"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_x3oev"]
+radius = 5.0
+
+[node name="Raider" type="CharacterBody2D" unique_id=292539282 groups=["foes"]]
+collision_layer = 8
+script = ExtResource("1_ft68d")
+sheet = ExtResource("2_0031a")
+max_health = 11
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1535586181]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_x3oev")
+
+[node name="Agent" type="NavigationAgent2D" parent="." unique_id=318028914]
+path_desired_distance = 6.0
+target_desired_distance = 6.0

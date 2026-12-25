@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/wilds/crate_1.png" id="1_v2sg8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cd5ma"]
+size = Vector2(15, 8)
+
+[node name="Crate1" type="StaticBody2D" unique_id=947200126]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=203961572]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_cd5ma")
+
+[node name="Skin" type="Sprite2D" parent="." unique_id=1927242477]
+position = Vector2(-9, -17)
+texture = ExtResource("1_v2sg8")
+centered = false

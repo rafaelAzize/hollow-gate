@@ -4,6 +4,8 @@ extends "res://scripts/crypt/foe.gd"
 const SHEET := preload("res://assets/sprites/crypt/spirit.png")
 const SPEED := 38.0
 
+@export var sheet: Texture2D = SHEET
+
 var rest := 1.2
 var drift := 1.0
 
@@ -67,5 +69,5 @@ func paint() -> void:
 			cell = Vector2(clampi(floori(clock / 0.11), 0, 4), 1)
 	if alive:
 		Fx.draw_shadow(skin, Vector2.ZERO, 15.0)
-	paint_cell(SHEET, Vector2(48, 52), Vector2(24, 52 - bob), cell)
+	paint_cell(sheet, Vector2(48, 52), Vector2(24, 52 - bob), cell)
 	paint_health(48.0)
