@@ -178,6 +178,10 @@ func read_slot(index: int) -> Dictionary:
 		for part: String in ["crypt", "wilds"]:
 			if not data.get(part, {}) is Dictionary:
 				data.erase(part)
+		for source: Dictionary in [data, data.get("crypt", {})]:
+			for key: String in ["seconds", "health", "max_health", "armor"]:
+				if source.has(key) and not (source[key] is int or source[key] is float):
+					source.erase(key)
 		return data
 	return {}
 

@@ -437,7 +437,7 @@ func open_rifts(at: Vector2, aim: Vector2) -> void:
 	for zone: Dictionary in field.zones:
 		if zone.style == "rift" and zone.owner == hero:
 			zone.time = zone.life
-	var to: Vector2 = field.room.safe_spot(at + aim * 110.0)
+	var to: Vector2 = field.room.safe_spot(at + aim * 110.0, 9.0, at)
 	var pair_of := {"a": at, "b": to}
 	for spot: Vector2 in [at, to]:
 		field.add_zone({"owner": hero, "at": spot, "radius": 40.0, "life": 8.0, "every": 0.5, "style": "rift",
@@ -517,7 +517,7 @@ func condemn(aim: Vector2) -> void:
 
 func plant_banner(at: Vector2, aim: Vector2) -> void:
 	field.sounds.play("holy")
-	field.add_zone({"owner": hero, "at": field.room.safe_spot(at + aim * 60.0), "radius": 84.0, "life": 9.0,
+	field.add_zone({"owner": hero, "at": field.room.safe_spot(at + aim * 60.0, 9.0, at), "radius": 84.0, "life": 9.0,
 		"every": 0.2, "style": "banner", "tint": GOLD, "act": func(zone: Dictionary) -> void:
 			for ally: Node2D in field.heroes:
 				if ally.position.distance_to(zone.at) < zone.radius:

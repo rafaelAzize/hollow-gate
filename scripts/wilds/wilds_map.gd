@@ -35,7 +35,7 @@ func camp_point() -> Vector2:
 
 
 func at_portal(at: Vector2) -> bool:
-	return absf(at.x - portal.position.x) < 16.0 and at.y < portal.position.y + 15.0
+	return absf(at.x - portal.position.x) < 16.0 and absf(at.y - portal.position.y) < 15.0
 
 
 func region_at(at: Vector2) -> String:
@@ -46,6 +46,7 @@ func region_at(at: Vector2) -> String:
 
 
 func advance(delta: float, viewer: Vector2) -> void:
+	merchant.advance(delta, viewer)
 	for node in harvests:
 		node.advance(delta)
 	# Copas ficam translúcidas para não esconder quem passa atrás.
@@ -53,6 +54,28 @@ func advance(delta: float, viewer: Vector2) -> void:
 		var gap: Vector2 = viewer - tree.position
 		var behind: bool = absf(gap.x) < 20.0 and gap.y < 0.0 and gap.y > -tree.get_meta("height", 60.0)
 		tree.modulate.a = move_toward(tree.modulate.a, 0.45 if behind else 1.0, delta * 4.0)
+
+
+## Segundos que faltam para cada coleta e cada bando voltarem.
+func waits() -> Dictionary:
+	var left := {}
+	for node in harvests:
+		if node.regrow > 0.0:
+			left[String(node.name)] = node.regrow
+	for point in spawns:
+		if point.rest > 0.0:
+			left[String(point.name)] = point.rest
+	return left
+
+
+func restore_waits(saved: Variant, away: float) -> void:
+	if not saved is Dictionary:
+		return
+	for list: Array in [harvests, spawns]:
+		for node: Node in list:
+			var left: Variant = saved.get(String(node.name))
+			if left is float or left is int:
+				node.set("rest" if node in spawns else "regrow", clampf(left - away, 0.0, 200.0))
 
 
 func harvest_near(at: Vector2) -> Node2D:

@@ -33,7 +33,8 @@ func is_free(at: Vector2, margin: float) -> bool:
 
 
 ## O ponto pedido ou o livre mais próximo dele, para ninguém nascer preso.
-func safe_spot(at: Vector2, margin := 9.0) -> Vector2:
+## Sem lugar por perto, devolve "otherwise" ou o centro do piso.
+func safe_spot(at: Vector2, margin := 9.0, otherwise := Vector2.INF) -> Vector2:
 	if is_free(at, margin):
 		return at
 	for ring in range(1, 14):
@@ -41,7 +42,7 @@ func safe_spot(at: Vector2, margin := 9.0) -> Vector2:
 			var spot := at + Vector2.from_angle(turn * TAU / 12.0) * ring * 8.0
 			if is_free(spot, margin):
 				return spot
-	return floor_area.get_center()
+	return otherwise if otherwise.is_finite() else floor_area.get_center()
 
 
 func random_spot(rng: RandomNumberGenerator, away: Vector2) -> Vector2:

@@ -30,7 +30,7 @@ const EFFECTS := {
 }
 ## Experiência de cada inimigo.
 const WORTH := {"skeleton": 10, "shield": 14, "spirit": 12, "altar": 60, "guardian": 150,
-	"slime": 3, "wolf": 5, "wisp": 6, "raider": 7, "brute": 9, "alpha": 45}
+	"slime": 2, "wolf": 3, "wisp": 3, "raider": 4, "brute": 5, "alpha": 25}
 ## Moedas que cada um deixa.
 const PRIZE := {"skeleton": 3, "shield": 4, "spirit": 4, "altar": 25, "guardian": 100,
 	"slime": 2, "wolf": 4, "wisp": 5, "raider": 6, "brute": 8, "alpha": 45}

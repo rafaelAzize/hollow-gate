@@ -6,9 +6,9 @@
 ![Godot Engine 4](https://img.shields.io/badge/Godot_Engine-4-51366D?style=flat-square&logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/GDScript-45424A?style=flat-square)
 
-[Como jogar](#como-jogar) · [Classes](#classes) · [Controles](#controles) · [Roadmap](#roadmap) · [Como contribuir](#como-contribuir)
+[Como jogar](#como-jogar) · [Fronteira](#the-withered-frontier) · [Classes](#classes) · [Controles](#controles) · [Roadmap](#roadmap) · [Como contribuir](#como-contribuir)
 
-**Hollow Raid** é um roguelite de ação 2D independente, com perspectiva top-down, pixel art e fantasia medieval sombria. Na pré-alfa, você já pode escolher sua classe, atravessar o portal de **The Hollow Gate** e jogar a **Fase 1: a Cripta Esquecida**, do primeiro esqueleto ao chefão.
+**Hollow Raid** é um roguelite de ação 2D independente, com perspectiva top-down, pixel art e fantasia medieval sombria. Na pré-alfa, você já pode escolher sua classe, atravessar o portal de **The Hollow Gate** e jogar a **Fase 1: a Cripta Esquecida**, do primeiro esqueleto ao chefão. Entre uma expedição e outra, explore **The Withered Frontier**, um mundo aberto para ganhar experiência, moedas e equipamentos.
 
 ![The Hollow Gate em jogo, com o personagem diante do portal roxo e o minimapa no canto superior](docs/images/the-hollow-gate.png)
 
@@ -34,6 +34,25 @@
 ![The Hollow Guardian erguendo a espada antes de um golpe no chão](docs/images/chefao-hollow-guardian.png)
 
 Ao entrar, os portões se fecham. Vença todos os inimigos para abri-los e liberar o baú. Se cair, você recomeça da sala atual com a vida cheia. Na cripta, cada classe tem dois corações a mais. A fase existe só no modo offline.
+
+## The Withered Frontier
+
+![Acampamento da Fronteira, com barraca, fogueira e o mercador, entre trilhas e pinheiros](docs/images/fronteira.png)
+
+No modo offline, a passagem à direita do santuário leva à Fronteira. O portal roxo, ao norte do mapa, traz você de volta.
+
+| Lugar | O que há |
+| --- | --- |
+| **Acampamento** | Área segura, onde ninguém ataca, nem você. A fogueira cura, e o mercador compra e vende. |
+| **Círculo Esquecido** | Fogos-fátuos que atiram magia. |
+| **Mina de Cobre** | Minério para coletar, guardado por saqueadores. |
+| **Bosque dos Uivos** | Matilhas e o lobo alfa, que chama reforços. |
+| **Cemitério Velho** e **Ruínas do Vigia** | Saqueadores e brutos com escudo, do outro lado da ponte. |
+
+- **Inimigos** dão experiência e moedas, e os bandos voltam depois de um tempo. Os da cripta também deixam moedas.
+- **Cobre e lavanda** são coletados com **E**, rebrotam em um minuto e podem ser vendidos.
+- **O mercador** vende poções, bombas e melhorias de dano, corações, energia e velocidade. As melhorias valem também na cripta.
+- **Se você cair**, perde 20% das moedas e acorda no acampamento ou volta ao santuário.
 
 ## Como jogar
 
@@ -70,11 +89,11 @@ O protótipo foi executado no Godot 4.8 no Windows.
 
 ### Subclasses
 
-Inimigos da cripta dão experiência, e cada nível aumenta o dano em 4%, até o nível 20. No nível 10, você escolhe uma subclasse entre as outras cinco classes, e o especial muda. A ordem importa: Dreadknight com Warlock é diferente de Warlock com Dreadknight. A escolha vale até o fim daquela partida salva.
+Os inimigos da cripta e da Fronteira dão experiência, e cada nível aumenta o dano em 4%, até o nível 20. No nível 10, você escolhe uma subclasse entre as outras cinco classes, e o especial muda. A ordem importa: Dreadknight com Warlock é diferente de Warlock com Dreadknight. A escolha vale até o fim daquela partida salva.
 
 ![Tela de escolha de subclasse, com as cinco opções do Berserker e a descrição de Bladestorm](docs/images/subclasses.png)
 
-Níveis, especiais e subclasses funcionam na cripta, no modo offline. Os efeitos em aliados já estão preparados, mas só serão percebidos quando a cripta tiver modo cooperativo.
+Níveis, especiais e subclasses funcionam na cripta e na Fronteira, no modo offline. Os efeitos em aliados já estão preparados, mas só serão percebidos quando a cripta tiver modo cooperativo.
 
 <details>
 <summary>Ver as 30 híbridas</summary>
@@ -153,10 +172,10 @@ O menu **Personagens** permite visualizar as skins de cada classe. As skins extr
 | Especial (gasta energia) | C, K ou clique direito | RB |
 | Beber poção | Z ou Q | B |
 | Jogar bomba | X | LB |
-| Usar o portal ou abrir o baú | E | Y |
+| Usar o portal, abrir o baú, coletar, falar com o mercador ou treinar | E | Y |
 | Abrir o menu da partida | Esc | Start |
 
-A esquiva consome energia, que se recupera com o tempo. Especial, poção e bomba funcionam na cripta. No modo offline, o portal leva à cripta e a passagem à direita do santuário leva à câmara de treino. No modo online, o portal leva ao treino.
+A esquiva consome energia, que se recupera com o tempo. Especial, poção e bomba funcionam na cripta e na Fronteira. No modo offline, o portal do santuário leva à cripta, a passagem à direita leva à Fronteira e a mesa de armas abre a câmara de treino. No modo online, o portal e a passagem levam ao treino.
 
 ## Roadmap
 
@@ -165,10 +184,10 @@ A esquiva consome energia, que se recupera com o tempo. Especial, poção e bomb
 - [x] Seis classes, saves locais e lobby cooperativo para até quatro jogadores.
 - [x] Fase 1 completa, com inimigos, armadilhas, chefão e cutscenes.
 - [x] Níveis e 30 combinações de classe e subclasse na cripta.
+- [x] Fronteira em mundo aberto, com coleta, moedas, mercador e melhorias permanentes.
 - [ ] Geração procedural de masmorras e expedições cooperativas.
 - [ ] Novas fases, criaturas e chefões.
-- [ ] Inventário, equipamentos com raridades e maior variedade de armas.
-- [ ] Armadura e progressão permanente entre expedições.
+- [ ] Equipamentos com raridades e maior variedade de armas.
 - [ ] Expansão do santuário e do conteúdo das classes.
 
 ## Estrutura do projeto
@@ -178,11 +197,13 @@ O jogo usa **Godot Engine 4** e **GDScript**, com **Git** e **GitHub** para vers
 | Caminho | Conteúdo |
 | --- | --- |
 | `assets/` | Sprites, fontes, trilhas e efeitos sonoros. |
-| `scenes/` | Cenas do menu principal, de The Hollow Gate e da cripta. |
+| `scenes/` | Cenas do menu principal, de The Hollow Gate, da cripta e da Fronteira. |
 | `scenes/crypt/` | Peças reutilizáveis: portão, baú, pilar, tocha, armadilha, inimigos e herói. |
 | `scenes/crypt/rooms/` | As cinco salas, editáveis no Godot com camadas de tiles. |
+| `scenes/wilds/` | Mapa da Fronteira, objetos, pontos de coleta e inimigos. |
 | `scripts/` | Gameplay, interface, perfis e conexão online. |
 | `scripts/crypt/` | Regras da cripta: salas, combate, inimigos, câmera e mapa da masmorra. |
+| `scripts/wilds/` | Regras da Fronteira: bandos, coleta, loja e interface. |
 | [docs/images/](docs/images/) | Capturas da pré-alfa usadas neste README. |
 
 <details>
@@ -192,6 +213,16 @@ O jogo usa **Godot Engine 4** e **GDScript**, com **Git** e **GitHub** para vers
 2. Coloque pilares, vasos e baú em `Sorted/Props` e armadilhas em `Traps`.
 3. Cada marcador em `Spawns` cria um inimigo. Os metadados `kind` (`skeleton`, `shield`, `spirit`, `altar` ou `guardian`) e `wave` (a partir de 0) definem qual e quando.
 4. A ordem e as ligações entre as salas ficam em `scripts/crypt/dungeon_plan.gd`. A rota dos inimigos é recalculada quando a sala abre.
+
+</details>
+
+<details>
+<summary>Como editar o mapa da Fronteira</summary>
+
+1. Abra `scenes/wilds/wilds_map.tscn`. O terreno fica nas camadas de tiles, e os objetos, em `Sorted/Props`.
+2. Cada marcador em `Spawns` é um bando. Escolha `kind` (`slime`, `wolf`, `raider`, `brute`, `wisp` ou `alpha`) e `amount` no Inspetor.
+3. Se mover objetos sólidos ou água, limpe a propriedade **Navigation Polygon** do nó `Navigation`. A rota dos inimigos será recalculada quando o mapa abrir.
+4. O minimapa é a imagem `assets/sprites/wilds/minimap.png` e precisa ser atualizado à parte.
 
 </details>
 

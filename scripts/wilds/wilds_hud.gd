@@ -25,6 +25,8 @@ func _draw() -> void:
 		if wilds.mode_clock > 0.7:
 			big_text("VOCÊ CAIU", 104, Color("#ff6a78"))
 			text("MOEDAS PERDIDAS: %d" % wilds.lost, Vector2(256, 132), GOLD)
+		if wilds.notice_time > 0.0:
+			panel_text(wilds.notice, Vector2(256, 60))
 		return
 	if wilds.notice_time > 0.0:
 		panel_text(wilds.notice, Vector2(256, 60))

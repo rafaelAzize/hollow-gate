@@ -80,6 +80,7 @@ func _ready() -> void:
 	offered = hero.can_choose()
 	build_interface()
 	place(map.entry_point())
+	resume()
 	camera.frame_room(map.size)
 	camera.make_current()
 	camera.snap_to(hero.position)
@@ -93,6 +94,17 @@ func place(at: Vector2) -> void:
 	hero.refresh()
 
 
+## Quem continua dentro da Fronteira volta com a vida que tinha; as esperas correm mesmo fora dela.
+func resume() -> void:
+	var saved: Dictionary = Profile.saved_run.get("wilds", {})
+	var stamp: Variant = saved.get("time")
+	if stamp is float or stamp is int:
+		map.restore_waits(saved.get("waits"), maxf(0.0, Time.get_unix_time_from_system() - stamp))
+	var health: Variant = saved.get("health")
+	if saved.get("inside", false) and (health is int or health is float):
+		hero.health = clampi(health, 1, hero.max_health)
+
+
 # --- Progresso --------------------------------------------------------------
 
 func save_progress(inside: bool) -> Error:
@@ -103,7 +115,8 @@ func save_progress(inside: bool) -> Error:
 	data["sanctuary"] = true
 	data["hero"] = hero.progress()
 	data["bag"] = hero.bag.snapshot()
-	data["wilds"] = {"inside": inside}
+	data["wilds"] = {"inside": inside, "time": Time.get_unix_time_from_system(), "waits": map.waits(),
+		"health": hero.max_health if hero.fallen else hero.health}
 	if Profile.slot == 0:
 		Profile.saved_run = data
 		return OK
@@ -131,6 +144,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var action := controls.action_of(event)
 	if action == &"interact":
 		interact()
+	elif action in [&"attack", &"special", &"bomb"] and map.camp.has_point(hero.position):
+		show_notice("ARMAS GUARDADAS NO ACAMPAMENTO", 1.2)
 	elif action != &"":
 		stop_gathering()
 		hero.request(action)
@@ -212,8 +227,10 @@ func play_step(delta: float) -> void:
 
 ## Traz bandos para perto, faz desistir quem ficou para trás e protege o acampamento.
 func populate(delta: float) -> void:
+	# A câmera para nas bordas do mapa, então a tela nem sempre está centrada no herói.
+	var view := Rect2(hero.position.clamp(SCREEN / 2.0, map.size - SCREEN / 2.0) - SCREEN / 2.0, SCREEN).grow(40.0)
 	for point: Node in map.spawns:
-		if point.advance(delta, point.position - hero.position):
+		if point.advance(delta, hero.position, view):
 			for index: int in point.amount:
 				var foe: Node2D = field.spawn(point.kind, point.position + Vector2.from_angle(index * 2.4) * 18.0 * mini(index, 1))
 				foe.state = "wait"
@@ -225,6 +242,9 @@ func populate(delta: float) -> void:
 		elif safe or foe.position.distance_to(hero.position) > LEASH:
 			foe.enter("wait")
 		if foe.alive and foe.position.distance_to(hero.position) > FORGET:
+			# Quem só ficou longe volta sem espera.
+			for point: Node in map.spawns:
+				point.pack.erase(foe)
 			field.foes.erase(foe)
 			foe.queue_free()
 	for orb: Node2D in field.orbs.duplicate():
@@ -269,7 +289,7 @@ func gather(delta: float) -> void:
 		return
 	var amount := field.rng.randi_range(1, 2) if copper else field.rng.randi_range(1, 3)
 	hero.bag.gather(gathering.kind, amount)
-	hero.gain(2)
+	hero.gain(1)
 	field.word("+%d %s" % [amount, "COBRE" if copper else "LAVANDA"], at + Vector2(0, -16), Color("#ffd880"))
 	gathering.exhaust()
 	gathering = null
@@ -300,6 +320,9 @@ func wake_at_camp() -> void:
 		foe.queue_free()
 	for point: Node in map.spawns:
 		point.pack.clear()
+	# O mapa é o mesmo: o que ficou no chão precisa sair com as listas.
+	for list: Array[Node2D] in [field.orbs, field.bolts, field.bombs, field.hearts, field.treasure]:
+		field.remove_all(list)
 	field.enter_room(map)
 	hero.health = hero.max_health
 	place(map.camp_point())
@@ -310,9 +333,12 @@ func wake_at_camp() -> void:
 
 
 func leave_by_portal() -> void:
+	if save_progress(false) != OK:
+		show_notice("FALHA AO SALVAR. TENTE NOVAMENTE.", 3.0)
+		place(map.entry_point())
+		return
 	mode = "leave"
 	field.active = false
-	save_progress(false)
 	sounds.play("portal")
 	if not Profile.reduced_motion:
 		var wipe := Wipe.new()
