@@ -6,7 +6,6 @@ const CUTS := preload("res://assets/sprites/slash_assassin.png")
 const ARM := preload("res://assets/sprites/sword_arm.png")
 const CIRCLE := preload("res://assets/sprites/cast_circle.png")
 const BOLT := preload("res://assets/sprites/magic_bolt.png")
-const MACE := preload("res://assets/sprites/mace_arm.png")
 const SHOTS := {
 	"arrow": preload("res://assets/sprites/shot_arrow.png"),
 	"light": preload("res://assets/sprites/shot_light.png"),
@@ -79,7 +78,7 @@ static func draw_swing(canvas: CanvasItem, class_id: String, point: Vector2, dir
 					draw_sweep(canvas, null, origin, angle, side * (1.0 if blow == 0 else -1.0), phase, 1,
 						Color(1.0, 0.62, 0.4))
 		"templar":
-			draw_sweep(canvas, MACE, origin, angle, -side if combo == 1 else side, progress, 1, Color(1.0, 0.95, 0.75))
+			draw_sweep(canvas, null, origin, angle, -side if combo == 1 else side, progress, 1, Color(1.0, 0.95, 0.75))
 		"assassin":
 			for cut in 2:
 				draw_cut(canvas, origin, angle, side * (1.0 if cut == 0 else -1.0),

@@ -162,7 +162,7 @@ func draw_page() -> void:
 	page.draw_texture_rect_region(Pickup.COIN, Rect2(482, 22, 11, 12), Rect2(0, 0, 11, 12))
 	page.draw_rect(Rect2(262, 44, 232, 214), Color("#5a4a80"))
 	page.draw_rect(Rect2(263, 45, 230, 212), Color("#171226"))
-	page.draw_texture_rect_region(KEEPER, Rect2(338, 54, 80, 88), Rect2(0, 0, 40, 44))
+	page.draw_texture_rect_region(KEEPER, Rect2(330, 54, 96, 88), Rect2(0, 0, 48, 44))
 	var title := "Até a próxima"
 	var body := "Volte com moedas. Ou com histórias."
 	if Bag.ITEMS.has(shown):
