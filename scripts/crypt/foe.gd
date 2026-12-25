@@ -7,6 +7,9 @@ const REPATH := 0.18
 
 @export var max_health := 8
 
+## Tipo, como em battlefield.gd, e número igual em todos os jogos do grupo.
+var kind := ""
+var serial := 0
 var health := 1
 var state := "rise"
 var clock := 0.0

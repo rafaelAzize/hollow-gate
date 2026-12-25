@@ -9,6 +9,7 @@ const COIN_SIZE := Vector2(11, 12)
 const FLIGHT := 0.45
 const FUSE := 1.1
 
+var serial := 0
 var bomb := false
 ## Quantas moedas vale; 0 é um coração.
 var coins := 0

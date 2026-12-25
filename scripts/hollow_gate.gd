@@ -57,6 +57,7 @@ var looking_left := false
 var sanctuary := true
 var dummy_health := 3
 var targets := 0
+const Hud := preload("res://scripts/hud.gd")
 var played_seconds := 0.0
 var autosave_timer := 5.0
 var packet_timer := 0.0
@@ -73,6 +74,8 @@ var shake_power := 0.0
 var music_button: Button
 var effects_button: Button
 var party_casting: Dictionary = {}
+## Lugar em que cada colega é desenhado, sempre deslizando até o último recebido.
+var party_spots: Dictionary = {}
 var class_info: Dictionary
 var pause_panel := Pause.new()
 var pause_menu: Control
@@ -92,6 +95,8 @@ func _ready() -> void:
 	if Online.started:
 		Online.disconnected.connect(connection_ended)
 		Online.target_hit.connect(update_online_target)
+		Online.target_mended.connect(mend_dummy)
+		Online.travelled.connect(travel)
 		dummy_health = Online.target_health
 		var seat := Online.roster.keys().find(multiplayer.get_unique_id())
 		position_on_floor.x += float(seat) * 16.0 - 16.0
@@ -175,15 +180,29 @@ func use_portal() -> void:
 		return
 	if not near_portal():
 		return
-	if leads_to_crypt():
+	if leads_to_crypt() and Online.started:
+		Online.call_party()
+	elif leads_to_crypt():
 		depart(Profile.CRYPT, PORTAL + Vector2(0, -24))
 	else:
 		switch_room()
 
 
-## No online o portal continua levando à câmara de treino.
 func leads_to_crypt() -> bool:
-	return sanctuary and not Online.started
+	return sanctuary
+
+
+## O anfitrião levou o grupo para outro lugar.
+func travel(place: String) -> void:
+	if place == "crypt" and not leaving:
+		depart(Profile.CRYPT, position_on_floor + Vector2(0, -14))
+
+
+func mend_dummy() -> void:
+	pending_health = -1
+	dummy_health = Online.target_health
+	break_time = Wreck.SETTLED
+	queue_redraw()
 
 
 ## No online a passagem continua levando à câmara de treino.
@@ -192,7 +211,7 @@ func leads_to_wilds() -> bool:
 
 
 func near_table() -> bool:
-	return leads_to_wilds() and position_on_floor.distance_to(TABLE) < 30.0
+	return sanctuary and position_on_floor.distance_to(TABLE) < 30.0
 
 
 ## Sai do santuário para outra cena, com o círculo se fechando em "from".
@@ -224,7 +243,7 @@ func dash() -> void:
 func _physics_process(delta: float) -> void:
 	if not Profile.reduced_motion:
 		elapsed += delta
-	if pause_menu.visible or leaving:
+	if leaving or (pause_menu.visible and not Online.started):
 		queue_redraw()
 		return
 	played_seconds += delta
@@ -238,12 +257,16 @@ func _physics_process(delta: float) -> void:
 	swing_time = maxf(0.0, swing_time - delta)
 	hit_time = maxf(0.0, hit_time - delta)
 	watch_party_casts()
+	glide_party(delta)
 	advance_bolts(delta)
 	var direction := Vector2(
 		int(pressed(KEY_D, KEY_RIGHT)) - int(pressed(KEY_A, KEY_LEFT)),
 		int(pressed(KEY_S, KEY_DOWN)) - int(pressed(KEY_W, KEY_UP))
 	)
 	direction = (direction + stick_direction()).normalized()
+	# No online o jogo segue com o menu aberto, mas o herói fica parado.
+	if pause_menu.visible:
+		direction = Vector2.ZERO
 	walking = not direction.is_zero_approx()
 	if walking and dash_time <= 0.0:
 		facing = direction
@@ -446,6 +469,21 @@ func explode_bolt(mine: bool, magic: bool) -> void:
 		pending_health = -1
 
 
+## Entre um aviso e outro os colegas deslizam, em vez de pular.
+func glide_party(delta: float) -> void:
+	for id: int in party_spots.keys():
+		if not Online.positions.has(id) or Online.positions[id].sanctuary != party_spots[id].sanctuary:
+			party_spots.erase(id)
+	for id: int in Online.positions:
+		var goal: Vector2 = Online.positions[id].point
+		if not party_spots.has(id):
+			party_spots[id] = {"at": goal, "sanctuary": Online.positions[id].sanctuary, "moved": 1.0}
+		var spot: Dictionary = party_spots[id]
+		var before: Vector2 = spot.at
+		spot.at = goal if before.distance_to(goal) > 60.0 else before.lerp(goal, 1.0 - exp(-delta * 16.0))
+		spot.moved = 0.0 if before.distance_to(spot.at) > 0.3 else spot.moved + delta
+
+
 ## Som do ataque dos colegas e, se forem magos, o orbe deles.
 func watch_party_casts() -> void:
 	for id: int in Online.positions:
@@ -512,16 +550,24 @@ func draw_party() -> void:
 			continue
 		var other_id: String = Online.roster[id]["class"]
 		var direction: Vector2 = other.direction
-		var point: Vector2 = other.point
+		var spot: Dictionary = party_spots.get(id, {"at": other.point, "moved": 1.0})
+		var point: Vector2 = spot.at.round()
 		var back := direction.y < -0.5
-		var cell := Vector2(0, 2 if back else 0)
+		var cell := Vector2(posmod(floori(elapsed * 4.0), 4), 2 if back else 0)
+		if spot.moved < 0.1:
+			cell = Vector2(posmod(floori(elapsed * 11.0), 6), 3 if back else 1)
 		if other.attacking:
 			cell = Fx.body_cell(back, 0.5)
 		Fx.draw_shadow(self, point)
-		var sheet: Texture2D = Profile.SKINS[other_id][0].sheet
+		var sheet := Profile.skin_sheet(other_id, Online.roster[id].get("skin", ""))
 		Fx.draw_body(self, sheet, point, Fx.side_cell(sheet, cell, direction), Color.WHITE, direction.x < 0.0)
 		if other.attacking:
 			Fx.draw_swing(self, other_id, point, direction, direction.x < 0.0, 0.5)
+		var title := Online.player_name(id)
+		var left := roundf(Hud.FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x / 2.0)
+		draw_string(Hud.FONT, point + Vector2(1 - left, -44), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#0d0b16"))
+		draw_string(Hud.FONT, point + Vector2(-left, -45), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
+			Profile.CLASSES[other_id].tint.lightened(0.45))
 
 
 func draw_candle(candle: Vector3) -> void:
@@ -583,7 +629,8 @@ func build_pause_menu() -> void:
 	if Profile.slot > 0:
 		pause_panel.add_button("Salvar agora", save_from_pause)
 	pause_panel.add_volumes()
-	pause_panel.add_button("Voltar ao menu principal", return_to_menu)
+	pause_panel.add_button("Encerrar a partida" if Online.started and Online.hosting else "Sair da partida" if Online.started \
+		else "Voltar ao menu principal", return_to_menu)
 	pause_panel.fit()
 	pause_menu = pause_panel.overlay
 	pause_status = pause_panel.status
@@ -594,7 +641,8 @@ func build_pause_menu() -> void:
 func toggle_pause() -> void:
 	move_view(Vector2.ZERO)
 	if pause_panel.toggle():
-		var context := "Online" if Online.started else "Alvos derrotados · %d" % targets
+		var ping := Online.ping()
+		var context := "Online" + (" · %d ms" % ping if ping >= 0 else "") if Online.started else "Alvos derrotados · %d" % targets
 		var hero_name := Profile.run_title(Profile.saved_run) if Profile.slot > 0 else String(class_info.name)
 		pause_status.text = "%s\n%s" % [hero_name, context]
 		pause_panel.fit()

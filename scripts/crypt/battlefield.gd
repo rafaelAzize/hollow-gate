@@ -61,6 +61,12 @@ var numbers: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var strands: Array[Dictionary] = []
 var kills := 0
+## Os inimigos ficam mais resistentes conforme o tamanho do grupo.
+var toughness := 1.0
+## No anfitrião, o que só enfeita é anotado aqui para os outros jogadores repetirem.
+var recording := false
+var tape: Array = []
+var last_id := 0
 var elapsed := 0.0
 var floor_marks := Node2D.new()
 var clear_light := CanvasItemMaterial.new()
@@ -96,6 +102,37 @@ func add_hero(hero: Node2D) -> void:
 	heroes.append(hero)
 
 
+## Tira da sala quem saiu do jogo, com tudo que ainda dependia dele.
+func remove_hero(hero: Node2D) -> void:
+	heroes.erase(hero)
+	for list: Array in [bolts, bombs]:
+		for item: Node2D in list.duplicate():
+			if item.owner_hero == hero if list == bolts else item.thrower == hero:
+				list.erase(item)
+				item.queue_free()
+	zones.assign(zones.filter(func(zone: Dictionary) -> bool: return zone.owner != hero))
+	for foe in foes:
+		if foe.target == hero:
+			foe.target = null
+		if foe.tormentor == hero:
+			foe.tormentor = null
+		if foe.killer == hero:
+			foe.killer = null
+	hero.queue_free()
+	if not heroes.is_empty() and heroes.all(func(other: Node2D) -> bool: return other.fallen):
+		hero_down.emit()
+
+
+func next_id() -> int:
+	last_id += 1
+	return last_id
+
+
+func note(action: StringName, values: Array) -> void:
+	if recording:
+		tape.append([action, values])
+
+
 func nearest_hero(at: Vector2) -> Node2D:
 	var best: Node2D = null
 	for hero in heroes:
@@ -106,8 +143,9 @@ func nearest_hero(at: Vector2) -> Node2D:
 
 
 func spawn(kind: String, at: Vector2) -> Node2D:
-	var foe: Node2D = FOES[kind].instantiate()
-	foe.field = self
+	var foe := make_foe(kind)
+	foe.serial = next_id()
+	foe.max_health = roundi(foe.max_health * toughness)
 	foe.position = at if kind in ["altar", "guardian"] else room.safe_spot(at)
 	foe.fell.connect(foe_fell)
 	foe.worth = WORTH[kind]
@@ -115,6 +153,13 @@ func spawn(kind: String, at: Vector2) -> Node2D:
 	room.actors.add_child(foe)
 	foes.append(foe)
 	effect("dust", foe.position + Vector2(0, -6))
+	return foe
+
+
+func make_foe(kind: String) -> Node2D:
+	var foe: Node2D = FOES[kind].instantiate()
+	foe.field = self
+	foe.kind = kind
 	return foe
 
 
@@ -139,7 +184,8 @@ func foe_fell(foe: Node2D) -> void:
 		# Sem a fonte da maldição, o resto cai junto.
 		remove_all(orbs)
 		waves.clear()
-		camera.shake(7.0)
+		note(&"hush", [])
+		quake(7.0)
 		burst(foe.position + Vector2(0, -30), 40, Color("#e690ff"))
 		sounds.play("burst")
 		foe_down.emit(foe)
@@ -224,7 +270,7 @@ func strike_arc(from: Vector2, direction: Vector2, reach: float, damage: int, fo
 			dissolve(orb)
 	break_urns(from + direction * reach * 0.6, reach * 0.7)
 	if not hits.is_empty():
-		rumble(0.25, 0.08)
+		rumble(0.25, 0.08, source)
 	if source and kind == "basic":
 		source.powers.struck(hits)
 	return not hits.is_empty()
@@ -291,6 +337,7 @@ func hero_shot(source: Node2D, from: Vector2, velocity: Vector2, damage: int, tr
 
 func add_shot(at: Vector2, velocity: Vector2, damage: int) -> Shot:
 	var shot := Shot.new()
+	shot.serial = next_id()
 	shot.position = at
 	shot.velocity = velocity
 	shot.damage = damage
@@ -329,6 +376,7 @@ func drop_coins(at: Vector2, value: int) -> void:
 
 func add_pickup(at: Vector2) -> Pickup:
 	var item := Pickup.new()
+	item.serial = next_id()
 	item.position = at
 	item.material = clear_light
 	room.actors.add_child(item)
@@ -336,6 +384,7 @@ func add_pickup(at: Vector2) -> Pickup:
 
 
 func shockwave(from: Vector2, limit: float) -> void:
+	note(&"shockwave", [from, limit])
 	waves.append({"at": from, "radius": 30.0, "limit": limit, "warm": false, "spent": []})
 
 
@@ -403,7 +452,7 @@ func touch(bolt: Shot, foe: Node2D) -> void:
 		return
 	var source := bolt.owner_hero
 	harm(foe, bolt.damage, bolt.velocity.normalized(), 90.0, source, bolt.kind)
-	camera.shake(1.2)
+	quake(1.2, source)
 	if bolt.kind == "basic":
 		source.powers.struck([foe])
 	if bolt.pull:
@@ -430,7 +479,7 @@ func finish_bolt(bolt: Shot) -> void:
 		ring_wave(at, bolt.blast, Color("#c46aff"))
 		effect("magic", at + Vector2(0, -8))
 		sounds.play("burst")
-		camera.shake(3.5)
+		quake(3.5, bolt.owner_hero)
 		strike_ring(at, bolt.blast, bolt.damage, 170.0, bolt.owner_hero, "power")
 	elif bolt.look == "bolt":
 		effect("magic", at + Vector2(0, -14))
@@ -483,11 +532,13 @@ func advance_zones(delta: float) -> void:
 
 ## Onda que só enfeita: o dano é de quem a chamou.
 func ring_wave(at: Vector2, limit: float, tint: Color) -> void:
+	note(&"ring_wave", [at, limit, tint])
 	waves.append({"at": at, "radius": 10.0, "limit": limit, "warm": true, "spent": [], "tint": tint})
 
 
 ## Raio quebrado entre dois pontos; "straight" faz um risco de estrela.
 func lightning(from: Vector2, to: Vector2, tint: Color, straight := false) -> void:
+	note(&"lightning", [from, to, tint, straight])
 	var points := PackedVector2Array([from])
 	var side := (to - from).orthogonal().normalized()
 	for index in range(1, 6):
@@ -504,10 +555,10 @@ func advance_bombs(delta: float) -> void:
 		bombs.erase(bomb)
 		bomb.queue_free()
 		sounds.play("slam")
-		camera.shake(6.0)
+		quake(6.0)
 		rumble(0.7, 0.25)
 		burst(bomb.to + Vector2(0, -8), 34, Color("#ffb04a"))
-		waves.append({"at": bomb.to, "radius": 12.0, "limit": BOMB_RADIUS, "warm": true, "spent": []})
+		ring_wave(bomb.to, BOMB_RADIUS, Color(1.0, 0.62, 0.25))
 		strike_ring(bomb.to, BOMB_RADIUS, BOMB_DAMAGE, 220.0, bomb.thrower, "bomb")
 
 
@@ -551,7 +602,9 @@ func advance_treasure(delta: float) -> void:
 				continue
 			coin.position += gap.limit_length(190.0 * delta)
 			if gap.length() < 9.0:
-				hero.bag.earn(coin.coins)
+				# O que um acha vale para o grupo inteiro.
+				for ally in heroes:
+					ally.bag.earn(coin.coins)
 				sounds.play("coin", -8.0)
 				treasure.erase(coin)
 				coin.queue_free()
@@ -561,6 +614,7 @@ func advance_treasure(delta: float) -> void:
 # --- Efeitos ----------------------------------------------------------------
 
 func effect(kind: String, at: Vector2) -> void:
+	note(&"effect", [kind, at])
 	effects.append({"kind": kind, "at": at, "time": 0.0, "life": EFFECTS[kind][3]})
 
 
@@ -569,6 +623,7 @@ func spark(at: Vector2) -> void:
 
 
 func burst(at: Vector2, amount: int, tint: Color) -> void:
+	note(&"burst", [at, amount, tint])
 	if Profile.reduced_motion:
 		amount /= 3
 	for index in amount:
@@ -577,19 +632,29 @@ func burst(at: Vector2, amount: int, tint: Color) -> void:
 
 
 func damage_text(amount: int, at: Vector2) -> void:
+	note(&"damage_text", [amount, at])
 	if amount < 100:
 		numbers.append({"tint": Color("#ffe896"), "text": str(amount), "at": at + Vector2(randf_range(-5, 5), 0), "time": 0.0, "life": 0.6})
 
 
 func word(value: String, at: Vector2, tint: Color) -> void:
+	note(&"word", [value, at, tint])
 	numbers.append({"tint": tint, "text": value, "at": at - Vector2(value.length() * 3.0 - 3.0, 0), "time": 0.0, "life": 1.3})
 
 
-func quake(power: float) -> void:
-	camera.shake(power)
+## Com "who", só a tela daquele jogador treme.
+func quake(power: float, who: Node2D = null) -> void:
+	if who == null or not who.mine:
+		note(&"quake", [power, who.seat if who else 0])
+	if who == null or who.mine:
+		camera.shake(power)
 
 
-func rumble(strength: float, duration: float) -> void:
+func rumble(strength: float, duration: float, who: Node2D = null) -> void:
+	if who == null or not who.mine:
+		note(&"rumble", [strength, duration, who.seat if who else 0])
+	if who and not who.mine:
+		return
 	if Profile.using_pad and not Profile.reduced_motion:
 		for pad in Input.get_connected_joypads():
 			Input.start_joy_vibration(pad, strength * 0.5, strength, duration)
@@ -627,10 +692,27 @@ func _draw() -> void:
 			Rect2(frame * extent, 0, extent, extent))
 	for item in sparks:
 		draw_rect(Rect2(item.at.round(), Vector2.ONE * (2.0 if item.time < item.life * 0.6 else 1.0)), item.tint)
+	if heroes.size() > 1:
+		for hero in heroes:
+			draw_mate(hero)
 	for item in numbers:
 		var spot: Vector2 = (item.at - Vector2(3, item.time * 26.0)).round()
 		draw_string(FONT, spot + Vector2.ONE, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#0d0b16"))
 		draw_string(FONT, spot, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, item.tint)
+
+
+## Nome dos aliados e, sobre quem caiu, o quanto falta para levantar.
+func draw_mate(hero: Node2D) -> void:
+	var top: Vector2 = (hero.position + Vector2(0, -26.0 if hero.fallen else -47.0)).round()
+	if not hero.mine:
+		var left := roundf(FONT.get_string_size(hero.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x / 2.0)
+		draw_string(FONT, top + Vector2(1 - left, 1), hero.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#0d0b16"))
+		draw_string(FONT, top - Vector2(left, 0), hero.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
+			Color("#ff8a94") if hero.fallen else hero.class_info.tint.lightened(0.45))
+	if hero.fallen:
+		var center := hero.position.round() + Vector2(0, -8)
+		draw_arc(center, 15.0, 0.0, TAU, 32, Color(0.05, 0.04, 0.09, 0.8), 3.0)
+		draw_arc(center, 15.0, -PI / 2.0, -PI / 2.0 + TAU * hero.revive, 32, Color("#7fe3a0"), 2.0)
 
 
 ## Símbolos sobre a cabeça: mira, condenação, lentidão, atordoado, fogo e sangue.

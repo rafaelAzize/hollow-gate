@@ -41,11 +41,14 @@ func _draw() -> void:
 	if game.near_portal():
 		var target := "ENTRAR NA CRIPTA ESQUECIDA" if game.leads_to_crypt() else "ENTRAR NA CÂMARA DE TREINO" \
 			if game.sanctuary else "VOLTAR AO SANTUÁRIO"
-		panel_text("%s  %s" % [key("E", "Y"), target], Vector2(256, 150))
+		if Online.departure <= 0.0:
+			panel_text("%s  %s" % [key("E", "Y"), target], Vector2(256, 150))
 	elif game.near_table():
 		panel_text(key("E", "Y") + "  TREINAR", Vector2(98, 172))
 	elif game.sanctuary and game.position_on_floor.x > 420.0:
 		panel_text("FRONTEIRA" if game.leads_to_wilds() else "CÂMARA DE TREINO", Vector2(440, 146))
+	if Online.departure > 0.0:
+		panel_text("%s CHAMOU O GRUPO PARA A CRIPTA · %d" % [Online.caller.to_upper(), ceili(Online.departure)], Vector2(256, 60))
 	if not game.has_moved:
 		panel_text(key("WASD OU SETAS", "ANALÓGICO") + " PARA MOVER", Vector2(256, 252))
 	text(key("ESC", "START") + "  MENU", Vector2(49, 271), CREAM)

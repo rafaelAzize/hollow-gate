@@ -58,23 +58,34 @@ No modo offline, a passagem à direita do santuário leva à Fronteira. O portal
 
 1. No gerenciador do **Godot Engine 4**, escolha **Importar** e selecione `project.godot` na pasta do jogo.
 2. Abra o projeto e pressione **F5** para iniciar o jogo.
-3. Escolha **Modo offline** para jogar sozinho ou **Modo online** para treinar em grupo.
+3. Escolha **Modo offline** para jogar sozinho ou **Modo online** para enfrentar a cripta em grupo.
 
 O protótipo foi executado no Godot 4.8 no Windows.
 
 | Modo | O que você pode fazer |
 | --- | --- |
 | **Offline** | Crie uma partida em um dos três espaços de save ou retome pelo botão **Continuar**. O progresso é salvo automaticamente e também pode ser salvo pelo menu de pausa. |
-| **Online** | Hospede ou entre em uma sala de até quatro jogadores por conexão direta. Cada pessoa escolhe sua classe e confirma que está pronta. Quando houver pelo menos dois jogadores e todos estiverem prontos, o anfitrião pode iniciar o treino. |
+| **Online** | Hospede ou entre em uma sala de até quatro jogadores por conexão direta. Com pelo menos dois jogadores, todos prontos, o anfitrião inicia a partida e o grupo atravessa as cinco salas da Fase 1. |
 
 <details>
 <summary>Como conectar ao anfitrião</summary>
 
-1. Uma pessoa escolhe **Modo online → Hospedar sala** e informa a porta UDP. A porta padrão é `7000`.
-2. Os demais escolhem **Entrar por endereço** e informam o IP do anfitrião e a mesma porta.
-3. Fora da rede local, a conexão depende de o roteador e o firewall do anfitrião permitirem tráfego para a porta UDP escolhida.
+1. Escolha **Modo online** e escreva seu nome. Todos precisam ter a mesma versão do jogo.
+2. O anfitrião informa a porta UDP (a padrão é `7000`) e escolhe **Hospedar sala**. O endereço dele na rede local aparece no alto da sala, e um clique o copia.
+3. Os demais colam esse endereço e escolhem **Entrar por endereço**.
+4. Fora da rede local, a conexão depende de o roteador e o firewall do anfitrião permitirem tráfego para a porta UDP escolhida. Nesse caso, use o IP público do anfitrião.
 
 </details>
+
+### Como funciona o grupo
+
+- **Herói:** comece com um novo ou traga o de um save pelo botão **Herói**. O de save leva nível, subclasse, moedas e melhorias, e guarda o que ganhar. O novo dura só aquela partida.
+- **Entrada na cripta:** quem usa o portal chama o grupo, que parte junto depois de três segundos.
+- **Aliado caído:** fique ao lado dele por alguns segundos para levantá-lo com metade da vida. Vencer a sala também levanta todos. O grupo só perde quando todos caem.
+- **Recompensas:** experiência, moedas e baús valem para todos. Os inimigos ficam mais resistentes conforme o tamanho do grupo.
+- **Portões:** quando alguém cruza um portão longe dos outros, o grupo tem quatro segundos para se reunir antes de seguir.
+- **Conexão:** quem sair ou cair pode entrar de novo com a partida em curso. Se o anfitrião sair, a partida termina, e os heróis de save ficam guardados.
+- **Pausa:** o menu não para o jogo, porque os outros continuam jogando.
 
 ## Classes
 
@@ -93,7 +104,7 @@ Os inimigos da cripta e da Fronteira dão experiência, e cada nível aumenta o 
 
 ![Tela de escolha de subclasse, com as cinco opções do Berserker e a descrição de Bladestorm](docs/images/subclasses.png)
 
-Níveis, especiais e subclasses funcionam na cripta e na Fronteira, no modo offline. Os efeitos em aliados já estão preparados, mas só serão percebidos quando a cripta tiver modo cooperativo.
+Níveis, especiais e subclasses funcionam na cripta e na Fronteira, e as curas, auras e barreiras de grupo alcançam os aliados no modo online.
 
 <details>
 <summary>Ver as 30 híbridas</summary>
@@ -175,7 +186,7 @@ O menu **Personagens** permite visualizar as skins de cada classe. As skins extr
 | Usar o portal, abrir o baú, coletar, falar com o mercador ou treinar | E | Y |
 | Abrir o menu da partida | Esc | Start |
 
-A esquiva consome energia, que se recupera com o tempo. Especial, poção e bomba funcionam na cripta e na Fronteira. No modo offline, o portal do santuário leva à cripta, a passagem à direita leva à Fronteira e a mesa de armas abre a câmara de treino. No modo online, o portal e a passagem levam ao treino.
+A esquiva consome energia, que se recupera com o tempo. Especial, poção e bomba funcionam na cripta e na Fronteira. O portal do santuário leva à cripta e a mesa de armas abre a câmara de treino. A passagem à direita leva à Fronteira no modo offline e ao treino no modo online.
 
 ## Roadmap
 
@@ -185,7 +196,9 @@ A esquiva consome energia, que se recupera com o tempo. Especial, poção e bomb
 - [x] Fase 1 completa, com inimigos, armadilhas, chefão e cutscenes.
 - [x] Níveis e 30 combinações de classe e subclasse na cripta.
 - [x] Fronteira em mundo aberto, com coleta, moedas, mercador e melhorias permanentes.
-- [ ] Geração procedural de masmorras e expedições cooperativas.
+- [x] Fase 1 cooperativa para até quatro jogadores.
+- [ ] Geração procedural de masmorras.
+- [ ] Fronteira no modo online.
 - [ ] Novas fases, criaturas e chefões.
 - [ ] Equipamentos com raridades e maior variedade de armas.
 - [ ] Expansão do santuário e do conteúdo das classes.

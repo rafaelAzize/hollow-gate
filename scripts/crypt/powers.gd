@@ -191,7 +191,7 @@ func add_runes(amount: int) -> void:
 	stacks.erase("runes")
 	field.ring_wave(hero.position, 56.0, VIOLET)
 	field.sounds.play("burst")
-	field.quake(2.5)
+	field.quake(2.5, hero)
 	field.strike_ring(hero.position, 56.0, 5, 160.0, hero, "power")
 
 
@@ -339,7 +339,7 @@ func slam(damage: int, barrier: int) -> void:
 	var hits: int = field.foes_near(at, 48.0).size()
 	field.ring_wave(at, 48.0, FIRE)
 	field.sounds.play("slam", -4.0)
-	field.quake(4.0)
+	field.quake(4.0, hero)
 	field.strike_ring(at, 48.0, damage, 200.0, hero, "power")
 	if barrier > 0:
 		hero.shield(mini(barrier - 1 + hits, 5), 7.0)
@@ -421,7 +421,7 @@ func ghost_shot(aim: Vector2) -> void:
 		"finish": func(_zone: Dictionary) -> void:
 			var course: Vector2 = hero.aim_assist() if hero.facing.dot(aim) > 0.0 else aim
 			field.sounds.play("bow", 2.0)
-			field.quake(3.0)
+			field.quake(3.0, hero)
 			field.hero_shot(hero, hero.position, course * 460.0, 12, {"look": "light", "pierce": true, "size": 1.5})})
 
 
@@ -430,7 +430,7 @@ func arcane_blade(aim: Vector2) -> void:
 	field.sounds.play("sword")
 	field.add_zone({"owner": hero, "follow": hero, "radius": 58.0, "life": 0.3, "style": "blade", "tint": VIOLET, "aim": aim})
 	field.strike_arc(hero.position, aim, 58.0, 7, 150.0, hero, -0.1, "power")
-	field.quake(2.5)
+	field.quake(2.5, hero)
 
 
 func open_rifts(at: Vector2, aim: Vector2) -> void:
@@ -466,7 +466,7 @@ func call_storm(at: Vector2) -> void:
 				field.harm(foe, 2, Vector2.ZERO, 0.0, hero, "power")
 			if not targets.is_empty():
 				field.sounds.play("thunder", -3.0)
-				field.quake(2.0)})
+				field.quake(2.0, hero)})
 
 
 func slow_time(at: Vector2) -> void:

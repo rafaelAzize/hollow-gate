@@ -74,6 +74,8 @@ var reduced_motion := false
 var music_volume := 60
 var effects_volume := 80
 var last_notice := ""
+## Como os outros veem este jogador no modo online.
+var player_name := ""
 var using_pad := false
 ## Skin em uso por classe; ausente significa a padrão.
 var worn: Dictionary = {}
@@ -105,6 +107,7 @@ func _ready() -> void:
 		reduced_motion = bool(config.get_value("display", "reduced_motion", false))
 		music_volume = clampi(int(config.get_value("audio", "music", music_volume)), 0, 100)
 		effects_volume = clampi(int(config.get_value("audio", "effects", effects_volume)), 0, 100)
+		player_name = str(config.get_value("online", "name", "")).left(12)
 		for id: String in SKINS:
 			wear(id, str(config.get_value("skins", id, "default")))
 	apply_settings()
@@ -136,6 +139,7 @@ func save_settings() -> Error:
 	config.set_value("display", "reduced_motion", reduced_motion)
 	config.set_value("audio", "music", music_volume)
 	config.set_value("audio", "effects", effects_volume)
+	config.set_value("online", "name", player_name)
 	for id: String in worn:
 		config.set_value("skins", id, worn[id])
 	return store(config, SETTINGS)
@@ -165,6 +169,14 @@ func worn_skin(class_id: String) -> Dictionary:
 
 func hero_sheet(class_id: String) -> Texture2D:
 	return worn_skin(class_id).sheet
+
+
+## Desenho de uma skin pelo nome, para os heróis de outros jogadores.
+func skin_sheet(class_id: String, skin_id: String) -> Texture2D:
+	for skin: Dictionary in SKINS[class_id]:
+		if skin.id == skin_id and skin.unlocked:
+			return skin.sheet
+	return SKINS[class_id][0].sheet
 
 
 func read_slot(index: int) -> Dictionary:
@@ -260,6 +272,16 @@ func save_run(data: Dictionary) -> Error:
 	if result == OK:
 		saved_run = data
 	return result
+
+
+## Guarda num save o que o herói dele ganhou no modo online. O resto fica como estava.
+func bank(index: int, class_id: String, hero: Dictionary, bag: Dictionary) -> Error:
+	var data := read_slot(index)
+	if data.get("class") != class_id:
+		return ERR_DOES_NOT_EXIST
+	data["hero"] = hero
+	data["bag"] = bag
+	return write_run(index, data)
 
 
 func write_run(index: int, data: Dictionary) -> Error:

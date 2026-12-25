@@ -1,6 +1,6 @@
 extends "res://scripts/crypt/actor.gd"
 ## O jogador dentro da Cripta: movimento, combo, especial, bombas e vida.
-## Recebe só intenções (direção e pedidos), venham do teclado ou, no futuro, da rede.
+## Recebe só intenções (direção e pedidos), venham do teclado ou da rede.
 
 signal fallen_down(hero: Node2D)
 
@@ -24,6 +24,13 @@ const SPECIAL_POSE := 0.3
 
 ## Direção desejada, preenchida por quem controla este herói.
 var wish := Vector2.ZERO
+## Jogador dono deste herói na sala online, o nome dele e se é o desta tela.
+var seat := 0
+var title := ""
+var mine := true
+var look: Texture2D
+## Quanto um aliado já fez para levantar este herói, de 0 a 1.
+var revive := 0.0
 var class_id := "warrior"
 var class_info: Dictionary
 var facing := Vector2.UP
@@ -86,6 +93,7 @@ var fallen := false
 
 func prepare(id: String) -> void:
 	class_id = id
+	look = Profile.hero_sheet(id)
 	class_info = Profile.CLASSES[id]
 	max_health = class_info.hearts + EXTRA_HEARTS
 	health = max_health
@@ -163,7 +171,26 @@ func settle(at: Vector2) -> void:
 	push = Vector2.ZERO
 	queued = false
 	fallen = false
+	revive = 0.0
 	energy = max_energy
+
+
+## Levanta com metade da vida, sem ser atingido por um instante.
+func rise() -> void:
+	fallen = false
+	revive = 0.0
+	health = ceili(max_health / 2.0)
+	dash_time = 0.0
+	swing_time = 0.0
+	special_time = 0.0
+	rush_time = 0.0
+	leaping = false
+	queued = false
+	push = Vector2.ZERO
+	invulnerable = 2.0
+	field.word("DE PÉ", position + Vector2(0, -46), Color("#7fe3a0"))
+	field.burst(position + Vector2(0, -14), 18, Color("#7fe3a0"))
+	field.sounds.play("holy", -3.0)
 
 
 ## Único ponto de entrada de ações, para poder vir de outro jogador.
@@ -217,7 +244,8 @@ func step(delta: float) -> void:
 		stride += walked
 		if stride >= STRIDE:
 			stride = 0.0
-			field.sounds.play("step", -7.0)
+			if mine:
+				field.sounds.play("step", -7.0)
 	if field.room.spiked(position):
 		take_hit(1, position + facing * 4.0)
 	refresh()
@@ -249,7 +277,8 @@ func attack() -> void:
 	swing_time = swing_length
 	swing_landed = false
 	combo_window = swing_length + 0.35
-	field.sounds.attack(class_id)
+	field.sounds.attack(class_id, mine)
+	field.note(&"swing", [seat])
 	if fight.reach > 0.0:
 		push += facing * (95.0 if combo == 2 else 45.0)
 
@@ -289,7 +318,7 @@ func land_swing() -> void:
 	# Os machados do Berserker abrem um arco bem maior.
 	var width := -0.4 if class_id == "berserker" else 0.1
 	if field.strike_arc(point, facing, reach, damage, 145.0 if heavy else 100.0, self, width):
-		field.quake(2.6 if heavy else 1.4)
+		field.quake(2.6 if heavy else 1.4, self)
 
 
 ## Puxa o tiro para o inimigo mais alinhado com a mira.
@@ -439,8 +468,8 @@ func take_hit(amount: int, from: Vector2) -> bool:
 	queued = false
 	push = (point - from).normalized() * 150.0
 	field.sounds.play("hurt")
-	field.quake(3.5)
-	field.rumble(0.6, 0.2)
+	field.quake(3.5, self)
+	field.rumble(0.6, 0.2, self)
 	if health == 0:
 		fallen = true
 		fallen_down.emit(self)
@@ -455,7 +484,7 @@ func whirling() -> bool:
 
 func paint() -> void:
 	var canvas := skin
-	var sheet := Profile.hero_sheet(class_id)
+	var sheet := look
 	var back := facing.y < -0.5
 	var elapsed: float = field.elapsed
 	var extras := Fx.has_extras(sheet)

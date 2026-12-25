@@ -23,6 +23,8 @@ var results := false
 
 func _draw() -> void:
 	if crypt.room == null:
+		draw_rect(Rect2(0, 0, 512, 288), VOID)
+		text("ESPERANDO O ANFITRIÃO...", Vector2(256, 138), CREAM)
 		return
 	if results:
 		draw_results()
@@ -38,8 +40,10 @@ func _draw() -> void:
 	elif crypt.mode == "fallen":
 		draw_rect(Rect2(0, 0, 512, 288), Color(0.09, 0.02, 0.07, minf(crypt.mode_clock * 0.6, 0.72)))
 		if crypt.mode_clock > 0.7:
-			big_text("VOCÊ CAIU", 104, Color("#ff6a78"))
+			big_text("O GRUPO CAIU" if crypt.party else "VOCÊ CAIU", 104, Color("#ff6a78"))
 			text("A CRIPTA GUARDA MAIS UM NOME. AINDA NÃO O SEU.", Vector2(256, 132), CREAM)
+			if crypt.guest:
+				text("O ANFITRIÃO DECIDE SE O GRUPO TENTA DE NOVO", Vector2(256, 146), GOLD)
 	elif crypt.room.clock < 2.2 and crypt.mode in ["enter", "play"]:
 		draw_room_card()
 	if crypt.notice_time > 0.0:
@@ -56,6 +60,39 @@ func draw_status() -> void:
 		panel_text(key("J ATACA · ESPAÇO ESQUIVA · C ESPECIAL", "X ATACA · A ESQUIVA · RB ESPECIAL"), Vector2(256, 226))
 	if crypt.boss and crypt.boss.alive and crypt.mode in ["play", "fallen"]:
 		draw_boss_bar()
+	if crypt.party and crypt.mode in ["enter", "play"]:
+		draw_party()
+
+
+## Aliados: vida de cada um na lateral e, fora da tela, uma seta na borda.
+func draw_party() -> void:
+	var top := 60.0
+	var view: Vector2 = crypt.camera.smooth + crypt.camera.offset - Vector2(256, 144)
+	for ally: Node2D in crypt.field.heroes:
+		if ally == game:
+			continue
+		var tint: Color = ally.class_info.tint.lightened(0.3)
+		var gone: bool = ally.fallen
+		draw_rect(Rect2(8, top + 3, 3, 8), Color("#ff6a78") if gone else tint)
+		draw_string(FONT, Vector2(15, top + 11), ally.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#0d0b16"))
+		draw_string(FONT, Vector2(14, top + 10), ally.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#ff8a94") if gone else CREAM)
+		draw_rect(Rect2(14, top + 13, 50, 4), VOID)
+		draw_rect(Rect2(15, top + 14, ceilf(48.0 * ally.health / ally.max_health), 2), Color("#e2525a"))
+		top += 21.0
+		var spot: Vector2 = ally.position + Vector2(0, -16) - view
+		if not Rect2(0, 0, 512, 288).has_point(spot):
+			var edge := spot.clamp(Vector2(10, 46), Vector2(502, 240))
+			var way := (spot - edge).normalized()
+			draw_colored_polygon(PackedVector2Array([edge + way * 6.0, edge + way.orthogonal() * 5.0 - way * 3.0,
+				edge - way.orthogonal() * 5.0 - way * 3.0]), Color("#ff6a78") if gone else tint)
+	if crypt.mode != "play":
+		return
+	if game.fallen:
+		panel_text("VOCÊ CAIU · UM ALIADO AO SEU LADO PODE LEVANTAR VOCÊ", Vector2(256, 226))
+	elif crypt.gathering > 0.0:
+		panel_text("REÚNAM-SE NO PORTÃO · SEGUINDO EM %d" % ceili(crypt.gathering), Vector2(256, 210))
+	elif crypt.field.heroes.any(func(ally: Node2D) -> bool: return ally.fallen):
+		panel_text("FIQUE AO LADO DO ALIADO CAÍDO PARA LEVANTÁ-LO", Vector2(256, 210))
 
 
 func draw_heading() -> void:

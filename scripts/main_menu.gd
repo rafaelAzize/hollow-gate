@@ -343,7 +343,8 @@ func button(value: String, callback: Callable, parent: Container, width := 0, he
 	var item := Button.new()
 	item.text = value
 	item.custom_minimum_size = Vector2(width, height)
-	item.pressed.connect(callback)
+	if callback.is_valid():
+		item.pressed.connect(callback)
 	# Mouse e teclado compartilham o destaque, mas só o movimento o muda:
 	# um mouse parado não rouba o foco quando a página troca embaixo dele.
 	item.gui_input.connect(func(event: InputEvent) -> void:
@@ -618,7 +619,13 @@ func delete_slot(index: int) -> void:
 
 func online_menu() -> void:
 	heading("Modo online")
-	label("Até quatro jogadores. Uma pessoa hospeda e as outras entram pelo endereço dela.")
+	label("Até quatro jogadores enfrentam a cripta. Uma pessoa hospeda e as outras entram pelo endereço dela.")
+	var title := LineEdit.new()
+	title.text = Profile.player_name
+	title.placeholder_text = "Seu nome"
+	title.max_length = Online.NAME_LENGTH
+	title.text_changed.connect(func(value: String) -> void: Profile.player_name = Online.clean_name(value))
+	body.add_child(title)
 	var row := HBoxContainer.new()
 	body.add_child(row)
 	var host_ip := LineEdit.new()
@@ -643,10 +650,15 @@ func online_menu() -> void:
 
 
 func connect_online(as_host: bool) -> void:
+	# Aceita o endereço colado inteiro, como "192.168.0.5:7000".
+	if address.count(":") == 1 and address.get_slice(":", 1).is_valid_int():
+		port = int(address.get_slice(":", 1)) if not as_host else port
+		address = address.get_slice(":", 0)
 	if port < 1 or port > 65535 or (not as_host and address.is_empty()):
 		notice = "Informe um endereço e uma porta válida."
 		show_page("online")
 		return
+	Profile.save_settings()
 	var result := Online.host(port) if as_host else Online.join(address, port)
 	if result != OK:
 		notice = "Não foi possível abrir a conexão (%s)." % error_string(result)
@@ -657,31 +669,49 @@ func connect_online(as_host: bool) -> void:
 
 func lobby_menu() -> void:
 	heading("Sala cooperativa")
-	label(Online.endpoint if Online.connected else "Conectando a %s…" % Online.endpoint)
+	if not Online.connected:
+		label("Conectando a %s…" % Online.endpoint)
+	elif Online.hosting:
+		var copy := button("Endereço: " + Online.endpoint, Callable(), body, 0, 20)
+		copy.pressed.connect(func() -> void:
+			DisplayServer.clipboard_set(Online.endpoint)
+			copy.text = "Endereço copiado"
+		)
+		copy.tooltip_text = "Copiar o endereço para enviar aos amigos"
+	else:
+		label("Sala em " + Online.endpoint + (" · partida em curso" if Online.started_there() else ""))
 	if Online.connected:
 		var my_id := multiplayer.get_unique_id()
 		var mine: Dictionary = Online.roster.get(my_id, {})
-		var index := 1
 		for player_id: int in Online.roster:
-			var identity := "Você" if player_id == my_id else "Jogador %d" % index
+			var identity := Online.player_name(player_id) + (" (você)" if player_id == my_id else "")
 			var seat := Control.new()
 			seat.custom_minimum_size = Vector2(WIDTH, 26)
 			seat.draw.connect(draw_seat.bind(seat, identity, Online.roster[player_id]))
 			body.add_child(seat)
-			index += 1
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 2)
 		body.add_child(row)
 		for id: String in Profile.CLASSES:
 			var selected: bool = mine.get("class", "") == id
-			var select_button := button("", Online.select.bind(id, false), row, 29, 28)
+			var select_button := button("", Online.select.bind(id, false, 0), row, 29, 28)
 			select_button.tooltip_text = Profile.CLASSES[id].name
 			select_button.draw.connect(draw_tab.bind(select_button, id, selected))
 			select_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			select_button.disabled = mine.is_empty()
 		var ready: bool = mine.get("ready", false)
-		action("Cancelar prontidão" if ready else "Confirmar prontidão",
-			Online.select.bind(mine.get("class", ""), not ready)).disabled = mine.get("class", "").is_empty()
+		var choice := HBoxContainer.new()
+		choice.add_theme_constant_override("separation", 2)
+		body.add_child(choice)
+		var origin := button("Herói: novo" if Online.source_slot == 0 else "Herói: save %d" % Online.source_slot,
+			next_origin, choice)
+		origin.tooltip_text = "Um herói de save leva seu nível e guarda o que ganhar"
+		origin.disabled = mine.is_empty() or next_save(Online.source_slot) == Online.source_slot
+		var confirm := button("Cancelar" if ready else "Entrar" if Online.started_there() else "Estou pronto",
+			Online.select.bind(mine.get("class", ""), not ready), choice)
+		confirm.disabled = mine.get("class", "").is_empty()
+		for item: Button in [origin, confirm]:
+			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if Online.hosting:
 			var host_row := HBoxContainer.new()
 			body.add_child(host_row)
@@ -694,6 +724,24 @@ func lobby_menu() -> void:
 	action("Sair da sala", leave_lobby)
 
 
+## Próximo save que serve de origem; depois do último, volta a um herói novo.
+func next_save(from: int) -> int:
+	for step in range(1, Profile.SAVE_COUNT + 1):
+		var index := (from + step) % (Profile.SAVE_COUNT + 1)
+		if index == 0 or not Profile.read_slot(index).is_empty():
+			return index
+	return from
+
+
+func next_origin() -> void:
+	var index := next_save(Online.source_slot)
+	var mine: Dictionary = Online.roster.get(multiplayer.get_unique_id(), {})
+	var id: String = Profile.read_slot(index).get("class", mine.get("class", ""))
+	if id.is_empty():
+		id = "warrior"
+	Online.select(id, false, index)
+
+
 func draw_seat(seat: Control, identity: String, info: Dictionary) -> void:
 	var id: String = info["class"]
 	if Profile.CLASSES.has(id):
@@ -703,8 +751,14 @@ func draw_seat(seat: Control, identity: String, info: Dictionary) -> void:
 		seat.draw_rect(Rect2(1, 1, 28, 24), Color("#241d36"))
 		write(seat, "?", Vector2(12, 7), MUTED)
 	write(seat, identity, Vector2(36, 1), CREAM)
-	write(seat, Profile.CLASSES.get(id, {}).get("name", "Escolhendo classe"), Vector2(36, 13), MUTED)
-	if info.ready:
+	var line := "Escolhendo classe"
+	if Profile.CLASSES.has(id):
+		var hero := Classes.clean(id, info.get("hero"))
+		line = "%s nv %d" % [Classes.title(id, hero.subclass), hero.level]
+	write(seat, line, Vector2(36, 13), MUTED)
+	if info.get("playing", false):
+		write(seat, "Jogando", Vector2(138, 13), GOLD)
+	elif info.ready:
 		write(seat, "✓ Pronto", Vector2(138, 7), Color("#7fe3a0"))
 
 
@@ -768,7 +822,9 @@ func open_game() -> void:
 		return
 	leaving = true
 	var online := Online.started
-	var destination := GAME if online else Profile.next_scene()
+	var destination: String = Profile.next_scene()
+	if online:
+		destination = Profile.CRYPT if Online.place == "crypt" else GAME
 	if Profile.reduced_motion:
 		get_tree().change_scene_to_file(destination)
 		return

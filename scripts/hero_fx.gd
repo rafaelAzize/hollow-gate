@@ -197,7 +197,7 @@ static func draw_zone_top(canvas: CanvasItem, zone: Dictionary, elapsed: float) 
 			var swinging: bool = zone.swing > 0.0
 			var back: bool = zone.aim.y < -0.5
 			var cell := body_cell(back, 1.0 - zone.swing / 0.2) if swinging else Vector2(posmod(floori(elapsed * 4.0), 4), 2 if back else 0)
-			var sheet := Profile.hero_sheet(hero.class_id)
+			var sheet: Texture2D = hero.look
 			draw_body(canvas, sheet, at, side_cell(sheet, cell, zone.aim), Color(tint, fade), zone.aim.x < 0.0)
 			if swinging:
 				draw_swing(canvas, hero.class_id, at, zone.aim, zone.aim.x < 0.0, 1.0 - zone.swing / 0.2)

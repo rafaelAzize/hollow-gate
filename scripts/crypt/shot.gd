@@ -4,6 +4,8 @@ extends Node2D
 const Fx := preload("res://scripts/hero_fx.gd")
 const ORB := preload("res://assets/sprites/crypt/orb.png")
 
+## Identifica o mesmo projétil em todos os jogos do grupo.
+var serial := 0
 var velocity := Vector2.ZERO
 var time := 0.0
 var damage := 1
