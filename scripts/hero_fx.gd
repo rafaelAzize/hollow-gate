@@ -4,11 +4,9 @@ extends RefCounted
 const SLASH := preload("res://assets/sprites/slash_warrior.png")
 const CUTS := preload("res://assets/sprites/slash_assassin.png")
 const ARM := preload("res://assets/sprites/sword_arm.png")
-const DAGGER := preload("res://assets/sprites/dagger.png")
 const CIRCLE := preload("res://assets/sprites/cast_circle.png")
 const BOLT := preload("res://assets/sprites/magic_bolt.png")
 const MACE := preload("res://assets/sprites/mace_arm.png")
-const AXE := preload("res://assets/sprites/axe_arm.png")
 const SHOTS := {
 	"arrow": preload("res://assets/sprites/shot_arrow.png"),
 	"light": preload("res://assets/sprites/shot_light.png"),
@@ -39,6 +37,11 @@ static func side_cell(sheet: Texture2D, cell: Vector2, direction: Vector2) -> Ve
 	if cell.y < 2.0 and absf(direction.x) > 0.5 and sheet.get_height() >= 9 * int(FRAME.y):
 		return cell + Vector2(0, 7)
 	return cell
+
+
+## Folhas com a linha 9 têm quadros próprios de dano, caído e giro (frente, direita, costas, esquerda).
+static func has_extras(sheet: Texture2D) -> bool:
+	return sheet.get_height() >= 10 * int(FRAME.y)
 
 
 static func draw_body(canvas: CanvasItem, sheet: Texture2D, point: Vector2, cell: Vector2,
@@ -73,7 +76,7 @@ static func draw_swing(canvas: CanvasItem, class_id: String, point: Vector2, dir
 			for blow in 2:
 				var phase := progress * 1.35 - blow * 0.35
 				if phase >= 0.0 and phase < 1.0:
-					draw_sweep(canvas, AXE, origin, angle, side * (1.0 if blow == 0 else -1.0), phase, 1,
+					draw_sweep(canvas, null, origin, angle, side * (1.0 if blow == 0 else -1.0), phase, 1,
 						Color(1.0, 0.62, 0.4))
 		"templar":
 			draw_sweep(canvas, MACE, origin, angle, -side if combo == 1 else side, progress, 1, Color(1.0, 0.95, 0.75))
@@ -88,13 +91,15 @@ static func draw_swing(canvas: CanvasItem, class_id: String, point: Vector2, dir
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
-## Arco do golpe com o braço e a arma varrendo junto.
+## Arco do golpe com o braço e a arma varrendo junto. Sem "arm", só o rastro: a arma já está no corpo.
 static func draw_sweep(canvas: CanvasItem, arm: Texture2D, origin: Vector2, angle: float, side: float,
 		progress: float, row: int, tint: Color) -> void:
 	var frame := clampi(floori(progress * 6.0), 0, 5)
 	canvas.draw_set_transform(origin, angle, Vector2(1, side))
 	canvas.draw_texture_rect_region(SLASH, Rect2(-SLASH_SIZE / 2.0, SLASH_SIZE),
 		Rect2(Vector2(frame, row) * SLASH_SIZE, SLASH_SIZE), tint)
+	if arm == null:
+		return
 	# A arma recua um instante antes de varrer.
 	var sweep := -1.9 if progress < 0.12 else lerpf(-1.8, 1.35, minf((progress - 0.12) * 1.9, 1.0))
 	var blade := angle + side * sweep
@@ -102,15 +107,13 @@ static func draw_sweep(canvas: CanvasItem, arm: Texture2D, origin: Vector2, angl
 	canvas.draw_texture(arm, Vector2(-3, -floorf(arm.get_height() / 2.0)))
 
 
+## Só o rastro: as adagas já estão nos quadros de ataque do corpo.
 static func draw_cut(canvas: CanvasItem, origin: Vector2, angle: float, side: float, phase: float) -> void:
 	if phase < 0.0 or phase >= 1.0:
 		return
 	canvas.draw_set_transform(origin, angle, Vector2(1, side))
 	canvas.draw_texture_rect_region(CUTS, Rect2(-SLASH_SIZE / 2.0, SLASH_SIZE),
 		Rect2(Vector2(floori(phase * 6.0), 0) * SLASH_SIZE, SLASH_SIZE))
-	var blade := angle + side * lerpf(-1.2, 1.1, minf(phase * 1.6, 1.0))
-	canvas.draw_set_transform(origin + Vector2(0, 2) + Vector2.from_angle(blade) * 9.0, blade)
-	canvas.draw_texture(DAGGER, Vector2(-2, -3))
 
 
 static func draw_cast(canvas: CanvasItem, origin: Vector2, direction: Vector2, progress: float) -> void:
