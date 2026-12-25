@@ -2,109 +2,121 @@
 
 > Enter together. Survive the darkness.
 
-<!-- Inserir o banner oficial do Hollow Raid aqui quando o arquivo estiver disponível. -->
-
-**Status do projeto · Pré-alfa**
-
-## Sobre o jogo
-
-Hollow Raid é um jogo independente de ação roguelite 2D, com perspectiva top-down e ambientação medieval de fantasia sombria. A proposta combina exploração de masmorras, combate dinâmico e multiplayer cooperativo online para até quatro jogadores.
-
-A direção visual prevê pixel art 2D, sprites de personagens animados, cenários construídos com tilesets e iluminação dinâmica 2D. A paleta terá preto, roxo, cinza e dourado, com uma interface minimalista.
-
-## Mecânicas planejadas
-
-- **Exploração.** Partir de **The Hollow Gate**, o santuário inicial, e usar o minimapa para se orientar em masmorras geradas proceduralmente.
-- **Combate.** Mover-se em qualquer direção, enfrentar criaturas controladas por IA e derrotar chefões em tempo real com armas brancas, mágicas e de longo alcance.
-- **Equipamentos e progressão.** Coletar itens de diferentes raridades, organizá-los no inventário, desenvolver habilidades especiais e manter avanços entre expedições.
-- **Cooperação.** Formar grupos online de até quatro jogadores para combinar personagens, classes e habilidades enquanto administram vida, armadura e energia.
-
-<!-- Inserir capturas de tela e GIFs de gameplay aqui quando houver material disponível. -->
-
-## Tecnologias
-
+![Pré-alfa](https://img.shields.io/badge/Status-Pr%C3%A9--alfa-51366D?style=flat-square)
 ![Godot Engine 4](https://img.shields.io/badge/Godot_Engine-4-51366D?style=flat-square&logo=godotengine&logoColor=white)
-![GDScript](https://img.shields.io/badge/GDScript-51366D?style=flat-square)
-![Aseprite ou LibreSprite](https://img.shields.io/badge/Aseprite_ou_LibreSprite-B89A56?style=flat-square)
-![Git](https://img.shields.io/badge/Git-45424A?style=flat-square&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-17161A?style=flat-square&logo=github&logoColor=white)
+![GDScript](https://img.shields.io/badge/GDScript-45424A?style=flat-square)
 
-## Roadmap de desenvolvimento
+[Como jogar](#como-jogar) · [Classes](#classes) · [Controles](#controles) · [Roadmap](#roadmap) · [Como contribuir](#como-contribuir)
 
-- [ ] Movimentação 2D omnidirecional.
-- [ ] Combate em tempo real.
-- [ ] Multiplayer cooperativo online para até quatro jogadores.
-- [ ] Geração procedural de masmorras.
-- [ ] Personagens e classes exclusivas.
-- [ ] Armas brancas, mágicas e de longo alcance.
-- [ ] Sistema de raridade de equipamentos.
-- [ ] Inventário.
-- [ ] Habilidades especiais.
-- [ ] Inimigos com inteligência artificial.
-- [ ] Batalhas contra chefões.
-- [ ] Sistema de vida, armadura e energia.
-- [ ] Progressão permanente entre expedições.
-- [ ] Minimapa.
-- [ ] Santuário inicial The Hollow Gate.
+**Hollow Raid** é um roguelite de ação 2D independente, com perspectiva top-down, pixel art e fantasia medieval sombria. Na pré-alfa, você já pode explorar **The Hollow Gate**, escolher sua classe e atravessar o portal para testar ataques e esquivas na câmara de treino.
 
-## Organização dos diretórios
+![The Hollow Gate em jogo, com o personagem diante do portal roxo e o minimapa no canto superior](docs/images/the-hollow-gate.png)
 
-Estrutura sugerida para o projeto Godot.
+<details>
+<summary>Ver o menu principal</summary>
 
-```text
-.
-├── README.md
-├── project.godot
-├── assets/
-│   ├── sprites/
-│   ├── tilesets/
-│   └── audio/
-├── scenes/
-│   ├── characters/
-│   ├── enemies/
-│   ├── levels/
-│   └── ui/
-├── scripts/
-├── resources/
-└── docs/
-    └── images/
-```
+![Menu de Hollow Raid com atalhos para Continuar, Modo offline, Modo online, Personagens e Configurações](docs/images/menu-principal.png)
 
-## Instalação e execução local
+</details>
 
-A instalação e a execução local estão pendentes de validação. O arquivo `project.godot` ainda não está disponível. Os requisitos e os passos testados serão registrados nesta seção quando o projeto puder ser aberto no Godot.
+## Como jogar
 
-## Convenções de branches e commits
+1. No gerenciador do **Godot Engine 4**, escolha **Importar** e selecione `project.godot` na pasta do jogo.
+2. Abra o projeto e pressione **F5** para iniciar o jogo.
+3. Escolha **Modo offline** para jogar sozinho ou **Modo online** para treinar em grupo.
+
+O protótipo foi executado no Godot 4.8 no Windows.
+
+| Modo | O que você pode fazer |
+| --- | --- |
+| **Offline** | Crie uma partida em um dos três espaços de save ou retome pelo botão **Continuar**. O progresso é salvo automaticamente e também pode ser salvo pelo menu de pausa. |
+| **Online** | Hospede ou entre em uma sala de até quatro jogadores por conexão direta. Cada pessoa escolhe sua classe e confirma que está pronta. Quando houver pelo menos dois jogadores e todos estiverem prontos, o anfitrião pode iniciar o treino. |
+
+<details>
+<summary>Como conectar ao anfitrião</summary>
+
+1. Uma pessoa escolhe **Modo online → Hospedar sala** e informa a porta UDP. A porta padrão é `7000`.
+2. Os demais escolhem **Entrar por endereço** e informam o IP do anfitrião e a mesma porta.
+3. Fora da rede local, a conexão depende de o roteador e o firewall do anfitrião permitirem tráfego para a porta UDP escolhida.
+
+</details>
+
+## Classes
+
+| Classe | Estilo de jogo |
+| --- | --- |
+| **Guerreiro** | Usa espada no corpo a corpo e tem quatro corações. |
+| **Mago** | Ataca à distância, tem mais energia e três corações. |
+| **Assassino** | Usa adagas, move-se mais depressa, gasta menos energia na esquiva e tem três corações. |
+
+O menu **Personagens** permite visualizar as skins de cada classe. As skins extras aparecem bloqueadas nesta versão. Em **Configurações**, você pode ajustar a tela cheia, reduzir as animações e controlar separadamente o volume da música e dos efeitos.
+
+## Controles
+
+| Ação | Teclado e mouse | Controle |
+| --- | --- | --- |
+| Mover | WASD ou setas | Analógico esquerdo ou direcional |
+| Esquivar | Espaço | A |
+| Atacar | J ou clique esquerdo | X |
+| Interagir com o portal | E | Y |
+| Abrir o menu da partida | Esc | Start |
+
+A esquiva consome energia, que se recupera com o tempo. Aproxime-se do portal para entrar na câmara de treino ou voltar ao santuário.
+
+## Roadmap
+
+- [x] Movimentação 2D omnidirecional, esquiva e minimapa do santuário.
+- [x] Primeira versão de The Hollow Gate e câmara de treino com combate em tempo real.
+- [x] Três classes iniciais, saves locais e lobby cooperativo para até quatro jogadores.
+- [ ] Geração procedural de masmorras e expedições cooperativas.
+- [ ] Criaturas com inteligência artificial e batalhas contra chefões.
+- [ ] Inventário, equipamentos com raridades e maior variedade de armas.
+- [ ] Habilidades especiais, armadura e progressão permanente entre expedições.
+- [ ] Expansão do santuário e do conteúdo das classes.
+
+## Estrutura do projeto
+
+O jogo usa **Godot Engine 4** e **GDScript**, com **Git** e **GitHub** para versionamento. **Aseprite** e **LibreSprite** são opções para editar os recursos em pixel art.
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `assets/` | Sprites, fontes, trilhas e efeitos sonoros. |
+| `scenes/` | Cenas do menu principal e de The Hollow Gate. |
+| `scripts/` | Gameplay, interface, perfis e conexão online. |
+| [docs/images/](docs/images/) | Capturas da pré-alfa usadas neste README. |
+
+## Como contribuir
+
+1. Abra uma issue para propor mudanças ou relatar um problema. Para bugs, inclua os passos para reproduzir e o resultado esperado.
+2. Crie uma branch a partir de `develop` e faça commits pequenos, com um propósito por commit.
+3. Abra um pull request para `develop` com a descrição da mudança e os testes realizados. Inclua capturas quando a mudança for visual.
+
+<details>
+<summary>Convenções de branches e commits</summary>
 
 | Branch ou prefixo | Uso |
 | --- | --- |
 | `main` | Versão estável. |
 | `develop` | Integração do desenvolvimento. |
-| `feature/` | Novas funcionalidades. Exemplo `feature/combate-basico`. |
-| `fix/` | Correções de bugs. Exemplo `fix/consumo-de-energia`. |
-| `assets/` | Criação e atualização de recursos visuais. Exemplo `assets/tileset-do-santuario`. |
+| `feature/` | Novas funcionalidades. |
+| `fix/` | Correções de bugs. |
+| `assets/` | Criação e atualização de recursos visuais. |
 
-Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) no formato `tipo(escopo): descrição`. O escopo é opcional.
+Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) com escopo opcional.
 
 ```text
 feat(combate): adicionar ataque básico
 fix(energia): limitar recuperação ao valor máximo
-docs: atualizar instruções de execução local
+docs: atualizar os controles
 refactor(inventario): simplificar a troca de equipamentos
 chore: atualizar arquivos de configuração
 ```
 
-## Como contribuir
-
-1. Registre a proposta ou o bug em uma issue. Para bugs, inclua os passos para reproduzir e o resultado esperado.
-2. Crie uma branch a partir de `develop`, com o prefixo adequado à mudança.
-3. Faça commits com um propósito claro. Para mudanças de gameplay, teste a cena afetada e registre o cenário de validação.
-4. Abra um pull request para `develop`. Resuma as mudanças, vincule a issue relacionada e descreva os testes realizados. Para alterações visuais, inclua capturas quando disponíveis.
-5. Solicite revisão antes da integração. Use `main` para versões estáveis.
+</details>
 
 ## Créditos da equipe
 
-Os nomes e as funções da equipe serão registrados nesta seção quando forem confirmados.
+Os nomes e as funções serão adicionados quando forem confirmados.
 
 ## Licença
 
