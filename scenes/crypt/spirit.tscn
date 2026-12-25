@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crypt/spirit.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 4.0
+
+[node name="Spirit" type="CharacterBody2D" groups=["foes"]]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1")
+max_health = 6
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("shape")
+
+[node name="Agent" type="NavigationAgent2D" parent="."]
+path_desired_distance = 6.0
+target_desired_distance = 6.0

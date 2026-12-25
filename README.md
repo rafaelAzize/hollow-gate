@@ -8,7 +8,7 @@
 
 [Como jogar](#como-jogar) · [Classes](#classes) · [Controles](#controles) · [Roadmap](#roadmap) · [Como contribuir](#como-contribuir)
 
-**Hollow Raid** é um roguelite de ação 2D independente, com perspectiva top-down, pixel art e fantasia medieval sombria. Na pré-alfa, você já pode explorar **The Hollow Gate**, escolher sua classe e atravessar o portal para testar ataques e esquivas na câmara de treino.
+**Hollow Raid** é um roguelite de ação 2D independente, com perspectiva top-down, pixel art e fantasia medieval sombria. Na pré-alfa, você já pode escolher sua classe, atravessar o portal de **The Hollow Gate** e jogar a **Fase 1: a Cripta Esquecida**, do primeiro esqueleto ao chefão.
 
 ![The Hollow Gate em jogo, com o personagem diante do portal roxo e o minimapa no canto superior](docs/images/the-hollow-gate.png)
 
@@ -18,6 +18,22 @@
 ![Menu de Hollow Raid com atalhos para Continuar, Modo offline, Modo online, Personagens e Configurações](docs/images/menu-principal.png)
 
 </details>
+
+## Fase 1: a Cripta Esquecida
+
+![Primeira sala da cripta, com o Dreadknight atacando entre pilares de runas, esqueletos e uma armadilha de espinhos](docs/images/cripta-esquecida.png)
+
+| Sala | Desafio |
+| --- | --- |
+| **1-1 Cripta Esquecida** | Sentinelas esqueléticas e espíritos em duas ondas. |
+| **1-2 Corredor das Armadilhas** | Faixas de espinhos, cada uma com seu ritmo. |
+| **1-3 Câmara dos Mortos** | Três ondas. O baú aumenta seu máximo de corações. |
+| **1-4 Altar Amaldiçoado** | O altar atira e chama reforços até ser destruído. |
+| **1-5 The Hollow Guardian** | Chefão com duas fases. |
+
+![The Hollow Guardian erguendo a espada antes de um golpe no chão](docs/images/chefao-hollow-guardian.png)
+
+Ao entrar, os portões se fecham. Vença todos os inimigos para abri-los e liberar o baú. Se cair, você recomeça da sala atual com a vida cheia. Na cripta, cada classe tem dois corações a mais. A fase existe só no modo offline.
 
 ## Como jogar
 
@@ -43,11 +59,87 @@ O protótipo foi executado no Godot 4.8 no Windows.
 
 ## Classes
 
-| Classe | Estilo de jogo |
-| --- | --- |
-| **Guerreiro** | Usa espada no corpo a corpo e tem quatro corações. |
-| **Mago** | Ataca à distância, tem mais energia e três corações. |
-| **Assassino** | Usa adagas, move-se mais depressa, gasta menos energia na esquiva e tem três corações. |
+| Classe | Função | Arma | Especial |
+| --- | --- | --- | --- |
+| **Dreadknight** | Tanque | Espada e escudo | **Investida:** atropela inimigos e ganha uma barreira. |
+| **Nightblade** | Assassino | Adagas | **Passo Vazio:** avanço cortante, invulnerável por um instante. |
+| **Deadeye** | Distância | Arco | **Marca:** o alvo marcado recebe 50% mais dano. |
+| **Warlock** | Magia em área | Cajado | **Explosão Oca:** projétil que explode. |
+| **Templar** | Suporte e cura | Maça e relicário | **Chama Sagrada:** área que cura e queima. |
+| **Berserker** | Dano em área | Machados duplos | **Fúria:** cada morte aumenta o dano e a velocidade. |
+
+### Subclasses
+
+Inimigos da cripta dão experiência, e cada nível aumenta o dano em 4%, até o nível 20. No nível 10, você escolhe uma subclasse entre as outras cinco classes, e o especial muda. A ordem importa: Dreadknight com Warlock é diferente de Warlock com Dreadknight. A escolha vale até o fim daquela partida salva.
+
+![Tela de escolha de subclasse, com as cinco opções do Berserker e a descrição de Bladestorm](docs/images/subclasses.png)
+
+Níveis, especiais e subclasses funcionam na cripta, no modo offline. Os efeitos em aliados já estão preparados, mas só serão percebidos quando a cripta tiver modo cooperativo.
+
+<details>
+<summary>Ver as 30 híbridas</summary>
+
+**Dreadknight**
+
+| Subclasse | Híbrida | Efeito |
+| --- | --- | --- |
+| Nightblade | **Voidreaver** | A investida vira um teleporte em cadeia que golpeia vários inimigos. Matar devolve a energia. |
+| Deadeye | **Dragoon** | Arremessa uma lança que puxa o inimigo até você. |
+| Warlock | **Runeblade** | Os golpes acumulam runas que explodem sozinhas em uma onda ao redor. |
+| Templar | **Doomguard** | Aura que reduz o dano do grupo e cura a cada inimigo derrotado. |
+| Berserker | **Juggernaut** | A investida termina em um impacto. Quanto mais atingidos, maior a barreira. |
+
+**Nightblade**
+
+| Subclasse | Híbrida | Efeito |
+| --- | --- | --- |
+| Dreadknight | **Bladedancer** | Turbilhão de adagas em movimento. Cada morte acelera golpes e passos. |
+| Deadeye | **Phantom Stalker** | Fica invisível. O primeiro golpe causa dano triplo em alvo marcado. |
+| Warlock | **Mirage** | Deixa clones de sombra que repetem seus golpes. |
+| Templar | **Soulreaper** | Rouba vida dos inimigos. Ao matar, cura o aliado mais ferido. |
+| Berserker | **Bloodfang** | O avanço deixa cortes que sangram. Morte por sangramento devolve a energia. |
+
+**Deadeye**
+
+| Subclasse | Híbrida | Efeito |
+| --- | --- | --- |
+| Dreadknight | **Ironstrider** | Rajadas em leque enquanto anda. Acertos de perto recarregam a barreira. |
+| Nightblade | **Ghostshot** | Salta para trás, some e solta um tiro que atravessa todos na linha. |
+| Warlock | **Starbow** | Flechas de energia que perseguem inimigos e se dividem. |
+| Templar | **Dawnstrider** | Flechas de luz que ferem inimigos e curam aliados. |
+| Berserker | **Predator** | Cada morte acelera os disparos. No auge, cada tiro sai triplicado. |
+
+**Warlock**
+
+| Subclasse | Híbrida | Efeito |
+| --- | --- | --- |
+| Dreadknight | **Spellblade** | Lâmina arcana de longo alcance. Cada feitiço lançado dá um escudo. |
+| Nightblade | **Voidwalker** | Abre duas fendas, teleporta entre elas e amaldiçoa quem estiver perto. |
+| Deadeye | **Stormcaller** | Marca os alvos em volta e faz raios caírem sobre todos. |
+| Templar | **Chronomancer** | Desacelera o tempo em uma área e restaura a energia dos aliados. |
+| Berserker | **Chaosborn** | Feitiços seguidos ficam mais fortes e baratos, ao custo de um pouco de vida. |
+
+**Templar**
+
+| Subclasse | Híbrida | Efeito |
+| --- | --- | --- |
+| Dreadknight | **Crusader** | Avança com a maça, atordoa inimigos e dá escudo aos aliados. |
+| Nightblade | **Inquisitor** | Condena um alvo: sofre dano crescente e explode em cura ao morrer. |
+| Deadeye | **Herald** | Planta um estandarte que aumenta o dano do grupo. |
+| Warlock | **Starseer** | Chuva de estrelas que fere inimigos e cura aliados. |
+| Berserker | **Martyr** | Gasta um coração para fortalecer o grupo. Inimigos derrotados o devolvem. |
+
+**Berserker**
+
+| Subclasse | Híbrida | Efeito |
+| --- | --- | --- |
+| Dreadknight | **Warbringer** | Salta sobre os inimigos com um impacto e ganha barreira por alvo atingido. |
+| Nightblade | **Bladestorm** | Gira com os machados enquanto anda, mais rápido a cada morte. |
+| Deadeye | **Headhunter** | Lança machados que atravessam inimigos e voltam para a mão. |
+| Warlock | **Thunderlord** | Os golpes soltam raios que saltam entre inimigos. |
+| Templar | **Zealot** | Envolto em chamas, queima ao redor e rouba vida de quem arde. |
+
+</details>
 
 O menu **Personagens** permite visualizar as skins de cada classe. As skins extras aparecem bloqueadas nesta versão. Em **Configurações**, você pode ajustar a tela cheia, reduzir as animações e controlar separadamente o volume da música e dos efeitos.
 
@@ -58,20 +150,25 @@ O menu **Personagens** permite visualizar as skins de cada classe. As skins extr
 | Mover | WASD ou setas | Analógico esquerdo ou direcional |
 | Esquivar | Espaço | A |
 | Atacar | J ou clique esquerdo | X |
-| Interagir com o portal | E | Y |
+| Especial (gasta energia) | C, K ou clique direito | RB |
+| Beber poção | Z ou Q | B |
+| Jogar bomba | X | LB |
+| Usar o portal ou abrir o baú | E | Y |
 | Abrir o menu da partida | Esc | Start |
 
-A esquiva consome energia, que se recupera com o tempo. Aproxime-se do portal para entrar na câmara de treino ou voltar ao santuário.
+A esquiva consome energia, que se recupera com o tempo. Especial, poção e bomba funcionam na cripta. No modo offline, o portal leva à cripta e a passagem à direita do santuário leva à câmara de treino. No modo online, o portal leva ao treino.
 
 ## Roadmap
 
 - [x] Movimentação 2D omnidirecional, esquiva e minimapa do santuário.
 - [x] Primeira versão de The Hollow Gate e câmara de treino com combate em tempo real.
-- [x] Três classes iniciais, saves locais e lobby cooperativo para até quatro jogadores.
+- [x] Seis classes, saves locais e lobby cooperativo para até quatro jogadores.
+- [x] Fase 1 completa, com inimigos, armadilhas, chefão e cutscenes.
+- [x] Níveis e 30 combinações de classe e subclasse na cripta.
 - [ ] Geração procedural de masmorras e expedições cooperativas.
-- [ ] Criaturas com inteligência artificial e batalhas contra chefões.
+- [ ] Novas fases, criaturas e chefões.
 - [ ] Inventário, equipamentos com raridades e maior variedade de armas.
-- [ ] Habilidades especiais, armadura e progressão permanente entre expedições.
+- [ ] Armadura e progressão permanente entre expedições.
 - [ ] Expansão do santuário e do conteúdo das classes.
 
 ## Estrutura do projeto
@@ -81,9 +178,22 @@ O jogo usa **Godot Engine 4** e **GDScript**, com **Git** e **GitHub** para vers
 | Caminho | Conteúdo |
 | --- | --- |
 | `assets/` | Sprites, fontes, trilhas e efeitos sonoros. |
-| `scenes/` | Cenas do menu principal e de The Hollow Gate. |
+| `scenes/` | Cenas do menu principal, de The Hollow Gate e da cripta. |
+| `scenes/crypt/` | Peças reutilizáveis: portão, baú, pilar, tocha, armadilha, inimigos e herói. |
+| `scenes/crypt/rooms/` | As cinco salas, editáveis no Godot com camadas de tiles. |
 | `scripts/` | Gameplay, interface, perfis e conexão online. |
+| `scripts/crypt/` | Regras da cripta: salas, combate, inimigos, câmera e mapa da masmorra. |
 | [docs/images/](docs/images/) | Capturas da pré-alfa usadas neste README. |
+
+<details>
+<summary>Como editar uma sala da cripta</summary>
+
+1. Abra uma cena de `scenes/crypt/rooms/`. Pinte o cenário nas camadas `Ground`, `Walls`, `Decorations`, `Obstacles` e `Foreground`.
+2. Coloque pilares, vasos e baú em `Sorted/Props` e armadilhas em `Traps`.
+3. Cada marcador em `Spawns` cria um inimigo. Os metadados `kind` (`skeleton`, `shield`, `spirit`, `altar` ou `guardian`) e `wave` (a partir de 0) definem qual e quando.
+4. A ordem e as ligações entre as salas ficam em `scripts/crypt/dungeon_plan.gd`. A rota dos inimigos é recalculada quando a sala abre.
+
+</details>
 
 ## Como contribuir
 
